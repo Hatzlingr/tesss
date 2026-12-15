@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan Paham Total — Hiragana 2D DTW Recognizer</title>
+  <style>
+    :root {
+      --bg: #151412;
+      --surface: #1e1c19;
+      --surface-2: #26231f;
+      --border: #332f29;
+      --text: #eae4d9;
+      --text-soft: #b6afa3;
+      --text-muted: #8a8378;
+      --accent: #e06c58;
+      --accent-soft: rgba(224, 108, 88, 0.14);
+      --blue: #7ab3ef;
+      --blue-soft: rgba(122, 179, 239, 0.13);
+      --green: #67c587;
+      --green-soft: rgba(103, 197, 135, 0.13);
+      --amber: #e6b450;
+      --amber-soft: rgba(230, 180, 80, 0.13);
+      --code-bg: #11100e;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+      --base-size: 16.5px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f7f4ee;
+      --surface: #ffffff;
+      --surface-2: #f1ece2;
+      --border: #e2dacd;
+      --text: #22201d;
+      --text-soft: #4e4941;
+      --text-muted: #7b746a;
+      --accent: #c44734;
+      --accent-soft: rgba(196, 71, 52, 0.10);
+      --blue: #245a94;
+      --blue-soft: rgba(36, 90, 148, 0.10);
+      --green: #1e7a43;
+      --green-soft: rgba(30, 122, 67, 0.10);
+      --amber: #a86c10;
+      --amber-soft: rgba(168, 108, 16, 0.11);
+      --code-bg: #f3efe7;
+      --shadow: 0 6px 22px rgba(34, 32, 29, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--base-size); }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Reading progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--amber));
+      z-index: 1000;
+      transition: width 0.08s linear;
+    }
+
+    /* Top sticky header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .hanko {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .ctrl-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-2);
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 96px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding-top: 18px;
+      }
+    }
+
+    /* Sidebar TOC */
+    .toc {
+      position: sticky;
+      top: 68px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 0.84rem;
+    }
+
+    .toc-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 6px 9px;
+      margin-bottom: 2px;
+      border-radius: 8px;
+      color: var(--text-soft);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .toc a:hover,
+    .toc a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .toc {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 12px;
+      }
+      .toc-title { width: 100%; margin-bottom: 4px; }
+      .toc a {
+        background: var(--surface-2);
+        padding: 5px 10px;
+        margin: 0;
+        font-size: 0.78rem;
+      }
+    }
+
+    /* Main content */
+    main {
+      max-width: 760px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 28px 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.55rem, 3vw, 2.05rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 0.98rem;
+    }
+
+    .hero-meta {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 44px;
+      scroll-margin-top: 76px;
+    }
+
+    h2 {
+      font-size: 1.38rem;
+      line-height: 1.3;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 1.08rem;
+      margin: 24px 0 8px;
+      color: var(--text);
+    }
+
+    p { margin: 0 0 14px; color: var(--text-soft); }
+    strong { color: var(--text); }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+      color: var(--text-soft);
+    }
+    li { margin-bottom: 7px; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--blue);
+    }
+
+    .jp {
+      font-family: "Noto Sans JP", "Yu Gothic", "Meiryo", "Hiragino Sans", sans-serif;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Callout boxes */
+    .callout {
+      border-radius: 12px;
+      padding: 15px 18px;
+      margin: 18px 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .callout-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+
+    .callout.tip { border-left: 4px solid var(--green); background: color-mix(in srgb, var(--surface) 88%, var(--green) 12%); }
+    .callout.warn { border-left: 4px solid var(--amber); background: color-mix(in srgb, var(--surface) 88%, var(--amber) 12%); }
+    .callout.accent { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--surface) 88%, var(--accent) 12%); }
+    .callout.blue { border-left: 4px solid var(--blue); background: color-mix(in srgb, var(--surface) 88%, var(--blue) 12%); }
+
+    /* Stat grid */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-val.accent { color: var(--accent); }
+    .stat-val.green { color: var(--green); }
+    .stat-val.blue { color: var(--blue); }
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Comparison 2-col cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0 20px;
+    }
+    @media (max-width: 640px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .card h4 {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .badge-ok { background: var(--green-soft); color: var(--green); }
+    .badge-bad { background: var(--accent-soft); color: var(--accent); }
+    .badge-lib { background: var(--blue-soft); color: var(--blue); }
+    .badge-man { background: var(--amber-soft); color: var(--amber); }
+
+    /* Diagrams */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 18px 0;
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    /* Formula block */
+    .formula {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      color: var(--text);
+      margin: 12px 0 16px;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--text-soft); }
+
+    /* Plot preview images */
+    .plot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 16px 0;
+    }
+    .plot-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #fff;
+      display: block;
+    }
+    .plot-card figcaption {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    /* Q&A Accordion */
+    .qa-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    details.qa {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    details.qa[open] {
+      border-color: var(--accent);
+    }
+    details.qa summary {
+      padding: 14px 18px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+    details.qa summary::-webkit-details-marker { display: none; }
+    details.qa summary::after {
+      content: "+";
+      font-family: ui-monospace, monospace;
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    details.qa[open] summary::after { content: "−"; }
+    .qa-body {
+      padding: 0 18px 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      color: var(--text-soft);
+      font-size: 0.94rem;
+    }
+    .qa-body p:last-child { margin-bottom: 0; }
+
+    /* Demo script timeline */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .step-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="hanko jp">あ</span>
+        <span>Panduan Belajar — Hiragana 2D DTW</span>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn" id="fontDown" title="Kecilkan huruf">A−</button>
+        <button class="ctrl-btn" id="fontUp" title="Besarkan huruf">A+</button>
+        <button class="ctrl-btn" id="themeToggle">Mode Terang</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Daftar Isi">
+      <div class="toc-title">Daftar Isi</div>
+      <a href="#sec-1">1. Inti Proyeknya Apa?</a>
+      <a href="#sec-2">2. Alur Besar Sistem</a>
+      <a href="#sec-3">3. Dataset KanjiVG</a>
+      <a href="#sec-4">4. Preprocessing & 5 Guardrail</a>
+      <a href="#sec-5">5. 2D DTW & Sakoe-Chiba</a>
+      <a href="#sec-6">6. Filter Coretan & k-NN</a>
+      <a href="#sec-7">7. Fitur Jagoan: Lazy Kakijun</a>
+      <a href="#sec-8">8. Library vs Manual + Peta File</a>
+      <a href="#sec-9">9. Hasil Evaluasi & Limitasi</a>
+      <a href="#sec-10">10. Tanya Jawab Dosen (10 Q&amp;A)</a>
+      <a href="#sec-11">11. Skenario Presentasi 5 Menit</a>
+    </nav>
+
+    <main>
+      <div class="hero">
+        <span class="hero-eyebrow">Catatan Santai Sebelum Tidur · Pengenalan Pola</span>
+        <h1>Paham Total: Pengenalan Tulisan Tangan Hiragana Berbasis Stroke Trajectory &amp; 2D DTW</h1>
+        <p>
+          Ini rangkuman lengkap proyek kita pakai bahasa sehari-hari—bukan bahasa buku teks yang kaku.
+          Cukup baca pelan-pelan dari atas ke bawah, insyaallah besok pas presentasi &amp; ditanya dosen udah kebayang semua alurnya di luar kepala.
+        </p>
+        <div class="hero-meta">
+          <span>Estimasi baca: 8–10 menit</span>
+          <span>46 huruf Gojuon (<span class="jp">あ–ん</span>)</span>
+          <span>Zero Deep Learning / OCR</span>
+          <span>Latensi ~1.15 ms</span>
+        </div>
+      </div>
+
+      <!-- SECTION 1 -->
+      <section id="sec-1">
+        <h2><span class="sec-num">01</span> Inti Proyeknya Sebenarnya Apa?</h2>
+        <p>
+          Kalau diringkas jadi <strong>satu kalimat buat pembukaan presentasi</strong>:
+        </p>
+        <div class="callout accent">
+          <p>
+            "Kami membangun sistem pengenalan tulisan tangan <strong>46 huruf Hiragana dasar secara online</strong> yang membaca <strong>urutan titik lintasan coretan tangan</strong> (bukan foto/piksel), lalu mencocokkannya ke template referensi KanjiVG menggunakan algoritma <strong>2D Dynamic Time Warping (DTW)</strong>, sekaligus mampu mendeteksi kesalahan urutan dan arah coretan (<em>kakijun</em>)."
+          </p>
+        </div>
+
+        <p>
+          Kunci pertama yang wajib kamu pegang adalah beda antara <strong>Offline</strong> dan <strong>Online</strong> Handwriting Recognition:
+        </p>
+
+        <div class="two-col">
+          <div class="card">
+            <h4>Offline (Gambar / Piksel) <span class="badge badge-bad">Bukan ini</span></h4>
+            <p>
+              Inputnya berupa gambar statis (misalnya PNG 28×28 piksel). Komputer cuma lihat titik hitam-putih, <strong>tidak tahu</strong> coretan mana yang ditulis duluan dan ke arah mana pena bergerak. Biasanya butuh CNN / Deep Learning + ribuan data latih.
+            </p>
+          </div>
+          <div class="card">
+            <h4>Online (Stroke Trajectory) <span class="badge badge-ok">Metode kita</span></h4>
+            <p>
+              Inputnya berupa deret koordinat <code>[x, y]</code> yang direkam langsung saat jari/mouse bergerak di kanvas. Kita tahu persis <strong>jumlah coretan</strong>, <strong>urutan coretan</strong>, dan <strong>arah tarikan pena</strong>. Cukup 1 template per huruf, jalan di CPU dalam ~1 ms!
+            </p>
+          </div>
+        </div>
+
+        <p>
+          Kenapa proyek kita fokus ke <strong>46 Gojuon Hiragana</strong> (<span class="jp">あ</span> sampai <span class="jp">ん</span>)?
+          Karena ini 46 huruf dasar standar bahasa Jepang modern—tanpa tanda baca dakuten/handakuten (<span class="jp">が、ぱ</span>), tanpa huruf kecil (<span class="jp">ゃ、っ</span>), dan tanpa huruf kuno (<span class="jp">ゐ、ゑ</span>). Jumlah coretannya bersih di rentang <strong>1 sampai 4 coretan</strong>.
+        </p>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="sec-2">
+        <h2><span class="sec-num">02</span> Alur Besar Sistem (Dari Coretan sampai Prediksi)</h2>
+        <p>
+          Bayangkan seseorang menulis huruf <span class="jp">あ</span> di kanvas web. Di balik layar, datanya melewati 5 pos berurutan ini dalam waktu kurang lebih <strong>1 milidetik</strong>:
+        </p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 700 225" width="100%" role="img" aria-label="Diagram Alur Sistem Hiragana DTW">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+              </marker>
+            </defs>
+
+            <!-- Row 1 -->
+            <rect x="10" y="18" width="195" height="72" rx="10" fill="var(--surface-2)" stroke="var(--blue)" stroke-width="1.5" />
+            <text x="107" y="42" text-anchor="middle" fill="var(--blue)" font-size="11" font-weight="700">1. INPUT KANVAS</text>
+            <text x="107" y="60" text-anchor="middle" fill="var(--text)" font-size="11.5">Rekam [x, y] per coretan</text>
+            <text x="107" y="76" text-anchor="middle" fill="var(--text-muted)" font-size="10">Buang ketukan &lt; 6 px</text>
+
+            <line x1="205" y1="54" x2="245" y2="54" stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#arr)" />
+
+            <rect x="248" y="18" width="205" height="72" rx="10" fill="var(--surface-2)" stroke="var(--green)" stroke-width="1.5" />
+            <text x="350" y="42" text-anchor="middle" fill="var(--green)" font-size="11" font-weight="700">2. PREPROCESSING</text>
+            <text x="350" y="60" text-anchor="middle" fill="var(--text)" font-size="11.5">Pusatkan + Skala Utuh</text>
+            <text x="350" y="76" text-anchor="middle" fill="var(--text-muted)" font-size="10">Resample N = 32 titik/coretan</text>
+
+            <line x1="453" y1="54" x2="493" y2="54" stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#arr)" />
+
+            <rect x="496" y="18" width="194" height="72" rx="10" fill="var(--surface-2)" stroke="var(--amber)" stroke-width="1.5" />
+            <text x="593" y="42" text-anchor="middle" fill="var(--amber)" font-size="11" font-weight="700">3. PRE-FILTER CORETAN</text>
+            <text x="593" y="60" text-anchor="middle" fill="var(--text)" font-size="11.5">Cocokkan jumlah stroke</text>
+            <text x="593" y="76" text-anchor="middle" fill="var(--text-muted)" font-size="10">Dari 46 → sisa 5–17 kandidat</text>
+
+            <!-- Connector down -->
+            <path d="M 593 90 L 593 114 L 145 114 L 145 134" fill="none" stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#arr)" />
+
+            <!-- Row 2 -->
+            <rect x="10" y="137" width="275" height="74" rx="10" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="147" y="160" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">4. 2D DTW (WINDOW = 6) + k-NN</text>
+            <text x="147" y="178" text-anchor="middle" fill="var(--text)" font-size="11.5">Hitung jarak rata-rata antar coretan</text>
+            <text x="147" y="195" text-anchor="middle" fill="var(--text-muted)" font-size="10">Urutkan → ambil Top-3 kandidat terdekat</text>
+
+            <line x1="285" y1="174" x2="332" y2="174" stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#arr)" />
+
+            <rect x="335" y="137" width="355" height="74" rx="10" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3" />
+            <text x="512" y="160" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">5. LAZY KAKIJUN CHECK &amp; OUTPUT</text>
+            <text x="512" y="178" text-anchor="middle" fill="var(--text)" font-size="11.5">Cek arah terbalik; jika jarak &gt; 0.30 → cek permutasi urutan</text>
+            <text x="512" y="195" text-anchor="middle" fill="var(--text-muted)" font-size="10">Kirim Top-3 + banner peringatan jika urutan/arah salah</text>
+          </svg>
+          <div class="diagram-caption">Pipeline lengkap dari coretan tangan di HTML5 Canvas sampai hasil prediksi &amp; diagnosis kakijun.</div>
+        </div>
+
+        <p>
+          Di sisi kanvas (<code>app/static/canvas.js</code>), ada satu detail kecil tapi penting banget: <strong>Micro-tap filter (&lt; 6 px)</strong>.
+          Pernah kejadian waktu user gak sengaja nyentuh touchpad sedikit, tercipta titik nyasar 1 piksel sehingga jumlah coretan bertambah 1 dan langsung salah tebak. Karena coretan Hiragana asli paling pendek (<span class="jp">お</span> coretan ke-3) panjangnya masih ~65 px di kanvas 360×360, membuang coretan &lt; 6 px itu punya margin aman 10× lipat!
+        </p>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="sec-3">
+        <h2><span class="sec-num">03</span> Dataset Referensi: KanjiVG (<code>src/parser.py</code>)</h2>
+        <p>
+          Daripada susah-susah ngumpulin ribuan gambar tulisan tangan dulu, kita pakai <strong>KanjiVG</strong>—proyek open-source buatan Ulrich Apel (lisensi CC BY-SA 3.0) yang menyimpan gambar vektor SVG huruf Jepang dengan <strong>urutan coretan resmi sesuai standar pengajaran Jepang</strong>.
+        </p>
+        <p>
+          Cara kerja <code>src/parser.py</code>:
+        </p>
+        <ol>
+          <li>Baca daftar 46 huruf dari <code>data/hiragana_map.json</code> (berisi kode Unicode 5 digit hex seperti <code>03042</code> untuk <span class="jp">あ</span>).</li>
+          <li>Unduh file SVG dari GitHub KanjiVG ke <code>data/raw/</code>.</li>
+          <li>Ambil semua tag <code>&lt;path&gt;</code> di dalam grup <code>kvg:StrokePaths_*</code> sesuai urutan kemunculannya (itulah urutan <em>kakijun</em> aslinya!).</li>
+          <li>Setiap kurva Bezier di SVG disampel pakai library <code>svgpathtools</code> menjadi <strong>64 titik <code>[x, y]</code></strong> per coretan, lalu disimpan jadi JSON rapi di <code>data/templates/</code>.</li>
+        </ol>
+
+        <div class="callout tip">
+          <div class="callout-title">Enaknya sistem berbasis template ini:</div>
+          <p>
+            Aplikasi web kita <strong>tidak perlu proses training berjam-jam</strong>. Saat server menyala, <code>HiraganaDTWClassifier</code> cukup baca 46 file JSON template (ukurannya kecil banget), langsung preprocessing ke memori, dan siap memprediksi! Bahkan kalau nanti ada data tulisan tangan manusia tambahan (<em>few-shot</em>), tinggal taruh file JSON baru dan model otomatis makin pintar.
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="sec-4">
+        <h2><span class="sec-num">04</span> Preprocessing &amp; 5 Jebakan yang Kita Hindari (<code>src/preprocessing.py</code>)</h2>
+        <p>
+          Ini bagian yang paling sering bikin sistem tulisan tangan gagal kalau asal-asalan. Kenapa? Karena seseorang bisa nulis huruf <span class="jp">あ</span> kecil di pojok kiri atas dengan cepat, sementara orang lain nulis besar di tengah dengan lambat. Kalau koordinat mentahnya langsung dibandingkan pakai DTW, jaraknya pasti besar padahal hurufnya sama!
+        </p>
+        <p>
+          Makanya kita terapkan <strong>3 langkah preprocessing</strong> dengan <strong>5 aturan anti-bug (guardrail)</strong> yang super ketat:
+        </p>
+
+        <h3>Langkah 1 &amp; 2: Normalisasi Satu Karakter Utuh + Jaga Rasio Aspek</h3>
+        <div class="formula">
+cx = (min_x + max_x) / 2,   cy = (min_y + max_y) / 2
+half_scale = max(max_x - min_x, max_y - min_y) / 2   # jika &lt; 1e-6, pakai 1.0
+titik_baru = (titik_lama - [cx, cy]) / half_scale
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h4>Guardrail 1: Jangan normalisasi per-coretan! <span class="badge badge-bad">Bug fatal</span></h4>
+            <p>
+              Bayangkan huruf <span class="jp">こ</span> (dua garis horizontal: satu di atas, satu di bawah). Kalau tiap coretan dipusatkan ke <code>(0, 0)</code> sendiri-sendiri, <strong>garis atas dan garis bawahnya bakal numpuk di tengah</strong> dan bentuk hurufnya hancur! Makanya <code>min/max</code> wajib diambil dari <strong>gabungan semua coretan</strong> dalam 1 huruf.
+            </p>
+          </div>
+          <div class="card">
+            <h4>Guardrail 2: Jangan skala X dan Y terpisah! <span class="badge badge-ok">Jaga rasio</span></h4>
+            <p>
+              Bayangkan huruf yang tinggi kurus seperti <span class="jp">し</span> atau garis lurus. Kalau lebar (X) dan tinggi (Y) dipaksa masing-masing masuk <code>[-1, 1]</code>, hurufnya jadi melar/gepeng. Dengan memakai satu pembagi tunggal <code>max(lebar, tinggi)/2</code>, bentuk proporsinya tetap asli.
+            </p>
+          </div>
+        </div>
+
+        <h3>Langkah 3: Arc-Length Resampling ke N = 32 Titik</h3>
+        <p>
+          Saat orang menulis dengan mouse/touchpad, gerakan pelan menghasilkan banyak titik rapat, sedangkan tarikan cepat menghasilkan sedikit titik renggang.
+          Di <code>resample_stroke_arclength()</code>, kita hitung dulu <strong>panjang lintasan kumulatif</strong> (jarak Euclidean antar titik berurutan), lalu kita interpolasi ulang (<code>np.interp</code>) menjadi tepat <strong>32 titik berjarak sama</strong> sepanjang garis.
+        </p>
+        <p>
+          <strong>Guardrail 3:</strong> Wajib berdasarkan <em>panjang lintasan (arc-length)</em>, bukan ambil indeks tiap kelipatan sekian — karena mengambil berdasar indeks tetap dipengaruhi kecepatan tangan.
+        </p>
+
+        <div class="callout blue">
+          <div class="callout-title">Guardrail 4 &amp; 5 yang jangan lupa disebut kalau ditanya detail teknis:</div>
+          <ul>
+            <li><strong>Guardrail 4 — Tetap 2D <code>(32, 2)</code> C-contiguous <code>float64</code>:</strong> Jangan pernah di-flatten jadi 1D <code>(64,)</code>, karena DTW 1D bakal salah membandingkan koordinat X dengan koordinat Y!</li>
+            <li><strong>Guardrail 5 — Sumbu Y dibalik (<code>invert_yaxis()</code>) di grafik:</strong> Di layar komputer (SVG &amp; HTML5 Canvas), <code>y = 0</code> ada di atas dan makin besar ke bawah. Di Matplotlib, <code>y = 0</code> di bawah. Kalau lupa <code>invert_yaxis()</code>, huruf Hiragana di plot bakal kebalik jungkir balik.</li>
+          </ul>
+        </div>
+
+        <figure class="plot-card">
+          <img src="outputs/plots/raw_vs_resampled.png" alt="Perbandingan coretan mentah vs hasil preprocessing" onerror="this.closest('figure').style.display='none'" />
+          <figcaption><strong>Visualisasi asli dari proyek kita:</strong> Baris atas adalah koordinat mentah KanjiVG (0–109), baris bawah hasil normalisasi ke rentang [-1, 1] dengan tepat N=32 titik merata per coretan. Perhatikan <span class="jp">こ</span> tetap terjaga jarak atas-bawahnya, dan <span class="jp">し</span> tidak jadi gendut.</figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="sec-5">
+        <h2><span class="sec-num">05</span> 2D DTW &amp; Batas Sakoe-Chiba (<code>src/dtw.py</code>)</h2>
+        <p>
+          Oke, sekarang kita punya coretan user berukuran <code>(32, 2)</code> dan coretan template berukuran <code>(32, 2)</code>.
+          Kenapa gak langsung hitung jarak Euclidean biasa titik ke-1 lawan titik ke-1, titik ke-2 lawan titik ke-2?
+        </p>
+        <p>
+          <strong>Analogi gampangnya:</strong> Bayangkan dua orang menyanyikan lagu yang sama, tapi orang pertama agak lama di bagian reff dan ngebut di akhir. Kalau dibandingin detik-per-detik secara kaku (Euclidean), kedengarannya gak cocok. <strong>DTW (Dynamic Time Warping)</strong> itu pintar: dia bisa "melonggarkan atau merapatkan" pasangan titik secara elastis supaya bagian lengkungan di tulisan user tetap ketemu bagian lengkungan di template, walaupun posisinya geser beberapa titik!
+        </p>
+
+        <h3>Kenapa Harus 2D DTW (<code>dtw_ndim</code>), Bukan 1D?</h3>
+        <p>
+          Di 2D DTW, biaya (<em>cost</em>) memasangkan titik ke-<code>i</code> dari user dengan titik ke-<code>j</code> dari template adalah <strong>jarak spasial Euclidean 2D</strong>:
+        </p>
+        <div class="formula">
+cost(i, j) = sqrt( (x_user[i] - x_tpl[j])^2 + (y_user[i] - y_tpl[j])^2 )
+jarak_ternormalisasi = DTW_2D(stroke_user, stroke_tpl, window=6) / sqrt(32)
+        </div>
+        <p>
+          Jarak akhirnya dibagi <code>sqrt(N) = sqrt(32)</code> supaya angkanya konsisten (<em>scale-free</em> terhadap jumlah titik), sehingga ambang batas seperti <code>0.30</code> punya arti yang stabil. Untuk huruf multi-coretan (misal 3 coretan), jarak total hurufnya adalah <strong>rata-rata jarak 2D DTW dari seluruh pasangan coretan</strong>.
+        </p>
+
+        <h3>Apa itu Sakoe-Chiba Window (<code>window = 6</code>)?</h3>
+        <p>
+          Kalau DTW dibiarkan bebas tanpa batas, dia bisa terlalu "maksa"—misalnya titik awal coretan dipasangkan ke titik ujung akhir coretan lain, sehingga dua huruf berbeda malah kelihatan mirip!
+        </p>
+        <p>
+          Dengan <strong>Sakoe-Chiba band <code>window = 6</code></strong>, titik ke-<code>i</code> pada tulisan user hanya boleh dipasangkan ke titik ke-<code>j</code> pada template selama <code>|i - j| ≤ 6</code> (sekitar ±18% dari 32 titik). Manfaatnya dua sekaligus:
+        </p>
+        <ul>
+          <li><strong>Lebih akurat:</strong> mencegah pencocokan yang "terlalu melar/ngawur" pada pasangan huruf mirip seperti <span class="jp">め/ぬ</span> atau <span class="jp">わ/れ/ね</span>.</li>
+          <li><strong>Lebih cepat:</strong> matriks yang dihitung bukan <code>32 × 32</code> penuh, tapi cuma pita miring di sepanjang diagonal.</li>
+        </ul>
+
+        <h3>Kenapa Kecepatan Kita Bisa ~1 ms?</h3>
+        <p>
+          Karena kita pakai library <code>dtaidistance</code> dengan <strong>C-extension aktif (<code>use_c=True</code>)</strong>. Perulangan pemrograman dinamis DTW-nya dijalankan langsung di kode bahasa C yang sudah terkompilasi, bukan loop Python biasa—ini bikin prosesnya sekitar <strong>~95× lebih cepat</strong>! (Dan sebagai cadangan aman, kalau C-ext atau <code>dtaidistance</code> tidak ada, kode kita punya fallback otomatis ke <code>fastdtw</code>).
+        </p>
+
+        <figure class="plot-card">
+          <img src="outputs/plots/dtw_warping_path.png" alt="Visualisasi jalur warping 2D DTW dan Sakoe-Chiba band" onerror="this.closest('figure').style.display='none'" />
+          <figcaption><strong>Kiri:</strong> Garis putus-putus abu-abu menunjukkan pasangan titik antara template <span class="jp">し</span> dan sampel uji. <strong>Kanan:</strong> Jalur optimal (merah) selalu terkendali rapi di dalam koridor Sakoe-Chiba ±6 (garis kuning putus-putus).</figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="sec-6">
+        <h2><span class="sec-num">06</span> Pre-Filtering Jumlah Coretan &amp; k-NN Manual (<code>src/classifier.py</code>)</h2>
+        <p>
+          Di <code>HiraganaDTWClassifier.predict()</code>, kita tidak langsung membandingkan input user ke seluruh 46 huruf. Kita pakai dua langkah cerdas:
+        </p>
+
+        <h3>1. Pre-Filtering Berdasarkan Jumlah Coretan</h3>
+        <p>
+          Huruf dengan 1 coretan gak mungkin sama dengan huruf 4 coretan. Begitu input masuk, kita langsung kelompokkan berdasarkan jumlah coretannya:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Jumlah Coretan</th>
+                <th>Banyak Kandidat</th>
+                <th>Daftar Huruf Gojuon</th>
+                <th>Hemat Komputasi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1 coretan</strong></td>
+                <td>11 huruf</td>
+                <td class="jp">く し そ つ て の ひ へ る ろ ん</td>
+                <td>~76% lebih sedikit</td>
+              </tr>
+              <tr>
+                <td><strong>2 coretan</strong></td>
+                <td>17 huruf</td>
+                <td class="jp">い う え こ す ち と ぬ ね み め ゆ よ ら り れ わ</td>
+                <td>~63% lebih sedikit</td>
+              </tr>
+              <tr>
+                <td><strong>3 coretan</strong></td>
+                <td>13 huruf</td>
+                <td class="jp">あ お か け さ せ に は ま む も や を</td>
+                <td>~72% lebih sedikit</td>
+              </tr>
+              <tr>
+                <td><strong>4 coretan</strong></td>
+                <td>5 huruf</td>
+                <td class="jp">き た な ふ ほ</td>
+                <td>~89% lebih sedikit</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Kalau user menggambar 5 coretan atau lebih, sistem langsung mengembalikan <code>status: "no_match"</code> secara bersih tanpa crash.
+        </p>
+
+        <h3>2. Klasifikasi k-NN Manual (Tanpa <code>scikit-learn</code>)</h3>
+        <p>
+          Kenapa kita gak pakai <code>KNeighborsClassifier</code> dari scikit-learn? Selain memang dilarang di aturan proyek (biar algoritmanya paham sendiri), struktur data kita adalah daftar coretan multi-stroke yang tidak pas dimasukkan ke array 1D standar scikit-learn.
+        </p>
+        <p>
+          Logika k-NN kita simpel banget: hitung jarak 2D DTW ke setiap kandidat, kelompokkan jarak per kelas huruf (untuk mendukung jika suatu saat 1 huruf punya beberapa template tulisan tangan, ambil rata-rata <code>k</code> jarak terkecil), urutkan dari jarak terkecil ke terbesar, lalu tampilkan <strong>Top-3</strong>. Makin kecil jarak DTW-nya, makin mirip!
+        </p>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section id="sec-7">
+        <h2><span class="sec-num">07</span> Fitur Jagoan: Lazy <em>Kakijun</em> Diagnostics</h2>
+        <p>
+          Ini bagian yang paling seru pas demo di depan dosen! Di bahasa Jepang, <em>kakijun</em> (<span class="jp">書き順</span>) artinya <strong>urutan dan arah menulis coretan</strong>.
+        </p>
+        <p>
+          Karena pencocokan normal kita bersifat <em>strict order</em> (coretan ke-1 user dicocokkan ke coretan ke-1 template, dst.), kalau user menulis huruf <span class="jp">う</span> atau <span class="jp">こ</span> dengan urutan terbalik <code>[2, 1]</code>, hasil prediksi normalnya pasti punya jarak DTW besar (misalnya <span class="jp">う</span> kebalik jadi agak dekat ke <span class="jp">ゆ</span> dengan jarak ~0.83).
+        </p>
+
+        <h3>Kenapa Disebut "Lazy" (Malas)?</h3>
+        <p>
+          Kalau setiap kali user menggambar kita langsung coba semua permutasi urutan coretan (untuk 4 coretan ada <code>4! = 24</code> permutasi!), sistem bakal kerja sia-sia padahal 90% tulisan urutannya sudah benar.
+          Makanya kita pasang syarat <strong>Lazy Trigger</strong>:
+        </p>
+        <div class="formula">
+Syarat cek permutasi urutan:  (2 &lt;= jumlah_coretan &lt;= 4)  DAN  (jarak_terbaik_normal &gt; 0.30)
+Syarat dianggap salah urutan: jarak_permutasi_terbaik &lt; 0.75 * jarak_terbaik_normal
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h4>Kasus 1: Urutan Coretan Tertukar</h4>
+            <p>
+              Contoh: nulis <span class="jp">う</span> lengkungan bawah dulu baru garis atas. Jarak normalnya tinggi (<code>&gt; 0.30</code>). Lazy Kakijun langsung menyala, menguji permutasi <code>[2, 1]</code>, dan menemukan bahwa jarak ke <span class="jp">う</span> turun drastis (&lt; 75% jarak normal)! Banner merah langsung naik ke atas Top-3: <em>"Stroke Order Mismatch — Detected intended character: <span class="jp">う</span> (u), order [2, 1]"</em>.
+            </p>
+          </div>
+          <div class="card">
+            <h4>Kasus 2: Arah Coretan Terbalik</h4>
+            <p>
+              Contoh: nulis <span class="jp">し</span> dari kanan-bawah naik ke kiri-atas. Secara normal arahnya berlawanan sehingga salah kebaca jadi <span class="jp">の</span> (jarak ~1.22). Sistem membalik urutan titik coretan (<code>stroke[::-1]</code>) dan mengecek ulang kandidat: ketemu cocok banget sama <span class="jp">し</span>! Langsung lapor: <em>"Stroke [1] appears drawn in the reverse direction (matches '<span class="jp">し</span>')"</em>.
+            </p>
+          </div>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">Bonus optimasi keren (nilai plus kalau sempat kamu sebut!):</div>
+          <p>
+            Saat mengecek permutasi urutan, alih-alih menghitung ulang <code>compute_stroke_dtw(input[i], template[j])</code> di setiap permutasi, kita hitung matriks jarak <code>S × S</code> sekali saja per template (dan diagonal <code>i == j</code> langsung pakai hasil normal sebelumnya!). Efeknya: pada huruf 4 coretan, jumlah panggilan DTW turun dari <strong>484 kali jadi cuma 84 kali (−82.6%)</strong> dengan hasil matematis yang 100% identik.
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION 8 -->
+      <section id="sec-8">
+        <h2><span class="sec-num">08</span> Mana yang Pakai Library, Mana yang Manual? (Peta File)</h2>
+        <p>
+          Dosen hampir pasti nanya: <em>"Bagian mana yang kalian coding sendiri, mana yang pakai library?"</em>. Hafalin peta ringkas ini:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>File / Komponen</th>
+                <th>Peran</th>
+                <th>Manual vs Library</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>src/parser.py</code></td>
+                <td>Download 46 SVG KanjiVG &amp; ekstrak jadi JSON template</td>
+                <td><span class="badge badge-lib">Library</span> <code>svgpathtools</code> (sampling kurva Bezier SVG) + <code>xml.etree</code> stdlib</td>
+              </tr>
+              <tr>
+                <td><code>src/preprocessing.py</code></td>
+                <td>Normalisasi 1 karakter utuh, jaga rasio aspek, arc-length resampling <code>N=32</code></td>
+                <td><span class="badge badge-man">100% Manual</span> (pakai operasi array dasar <code>numpy</code>)</td>
+              </tr>
+              <tr>
+                <td><code>src/dtw.py</code></td>
+                <td>Hitung jarak 2D DTW (<code>window=6</code>), normalisasi <code>/sqrt(N)</code>, rata-rata multi-coretan</td>
+                <td><span class="badge badge-lib">Library</span> <code>dtaidistance.dtw_ndim</code> (mesin C-ext) + <span class="badge badge-man">Manual</span> wrapper 2D &amp; agregasi multi-stroke</td>
+              </tr>
+              <tr>
+                <td><code>src/classifier.py</code></td>
+                <td>Pre-filter jumlah coretan, k-NN Top-3, Lazy Kakijun (permutasi + arah terbalik + cache <code>S×S</code>)</td>
+                <td><span class="badge badge-man">100% Manual</span> (tanpa <code>KNeighborsClassifier</code>)</td>
+              </tr>
+              <tr>
+                <td><code>src/evaluator.py</code></td>
+                <td>Augmentasi 138 sampel uji, hitung Top-1/Top-3, confusable pairs, ekspor 3 grafik 300 DPI</td>
+                <td><span class="badge badge-lib">Library</span> <code>sklearn.metrics</code> (hanya <code>accuracy_score</code> &amp; <code>confusion_matrix</code>) + <code>matplotlib</code></td>
+              </tr>
+              <tr>
+                <td><code>app/demo.py</code> &amp; <code>canvas.js</code></td>
+                <td>Web demo live (Flask + HTML5 Canvas + filter ketukan &lt; 6 px + mode Recorder)</td>
+                <td><span class="badge badge-lib">Library</span> <code>Flask</code> (server) + <span class="badge badge-man">Manual</span> Canvas Pointer Events &amp; UI</td>
+              </tr>
+              <tr>
+                <td><code>api/index.py</code> &amp; <code>vercel.json</code></td>
+                <td>Deployment serverless gratis di Vercel (otomatis matikan Recorder di produksi)</td>
+                <td><span class="badge badge-man">Manual</span> WSGI middleware pemulih path Vercel</td>
+              </tr>
+              <tr>
+                <td><code>tests/test_pipeline.py</code></td>
+                <td>13 unit test otomatis (preprocessing, DTW, self-match 46 huruf, kakijun, NaN/Inf, API)</td>
+                <td><span class="badge badge-lib">Library</span> <code>pytest</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 9 -->
+      <section id="sec-9">
+        <h2><span class="sec-num">09</span> Hasil Evaluasi &amp; Angka Penting buat Presentasi</h2>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-val blue">46</div>
+            <div class="stat-lbl">Kelas Gojuon Hiragana</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val green">100.0%</div>
+            <div class="stat-lbl">Top-1 &amp; Top-3 (138 sampel)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val accent">~1.15 ms</div>
+            <div class="stat-lbl">Rata-rata latensi / huruf</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">13 / 13</div>
+            <div class="stat-lbl">Unit test pytest lulus</div>
+          </div>
+        </div>
+
+        <p>
+          Evaluasi dijalankan menggunakan <strong>138 sampel uji augmentasi</strong> (3 sampel per kelas) yang mensimulasikan variasi tulisan tangan: digeser acak (±140 px), diperbesar/diperkecil (0.65×–2.4×), dimiringkan (±6.5°), diubah proporsi sedikit (±8%), dicepatkan/diperlambat (time-warping gamma 0.78–1.28), ditambah goyangan halus dan <em>noise</em> Gaussian.
+        </p>
+        <p>
+          Khusus pada 4 kelompok huruf Hiragana yang terkenal paling sering ketuker secara visual:
+        </p>
+        <ul>
+          <li><span class="jp">め / ぬ</span> (me / nu) — <strong>100% benar</strong> (0 error)</li>
+          <li><span class="jp">あ / お</span> (a / o) — <strong>100% benar</strong> (0 error)</li>
+          <li><span class="jp">わ / れ / ね</span> (wa / re / ne) — <strong>100% benar</strong> (0 error)</li>
+          <li><span class="jp">さ / き</span> (sa / ki) — <strong>100% benar</strong> (0 error)</li>
+        </ul>
+
+        <figure class="plot-card">
+          <img src="outputs/plots/confusion_matrix.png" alt="Confusion Matrix 46 kelas Hiragana" onerror="this.closest('figure').style.display='none'" />
+          <figcaption><strong>Confusion Matrix 46×46:</strong> Diagonal sempurna (3/3 untuk setiap kelas) pada 138 sampel uji augmentasi.</figcaption>
+        </figure>
+
+        <div class="callout warn">
+          <div class="callout-title">Kejujuran Ilmiah (Sangat Disukai Dosen!):</div>
+          <p>
+            Jangan klaim sistem kita "sempurna 100% di dunia nyata". Jelaskan secara jujur 2 keterbatasan utamanya:
+          </p>
+          <ul>
+            <li><strong>Akurasi 100% itu pada data uji augmentasi</strong> (turunan template KanjiVG). Pada tulisan tangan manusia asli yang gaya nulisnya ekstrem (misal dua coretan digabung jadi satu tarikan sambung seperti <span class="jp">き</span> atau <span class="jp">さ</span> versi tulis tangan cepat), akurasi tentu akan turun karena pre-filter jumlah coretan memisahkan 3 vs 4 coretan.</li>
+            <li><strong>Solusi pengembangannya sudah disiapkan arsitekturnya:</strong> fitur <code>/record</code> (<em>multi-template few-shot</em>) memungkinkan penambahan variasi gaya tulis tangan manusia asli ke folder template tanpa perlu melatih ulang model.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 10 -->
+      <section id="sec-10">
+        <h2><span class="sec-num">10</span> Bank Pertanyaan Dosen (Klik untuk Cek Jawaban)</h2>
+        <p>
+          Coba baca pertanyaannya dulu, bayangkan kamu mau jawab apa, baru klik buat lihat jawaban singkat yang aman &amp; berbobot.
+        </p>
+
+        <div class="qa-controls">
+          <button class="ctrl-btn" id="openAllQa">Buka Semua</button>
+          <button class="ctrl-btn" id="closeAllQa">Tutup Semua</button>
+        </div>
+
+        <details class="qa">
+          <summary>1. Kenapa tidak pakai CNN atau Deep Learning sekalian?</summary>
+          <div class="qa-body">
+            <p>Karena input kita bukan gambar piksel (<em>offline</em>), melainkan deret koordinat lintasan coretan (<em>online trajectory</em>). Deep learning seperti CNN butuh ribuan sampel tulisan tangan per kelas dan waktu training yang berat, padahal tidak otomatis memahami urutan coretan (<em>kakijun</em>). Dengan 2D DTW + template KanjiVG, kita cuma butuh <strong>1 template per huruf</strong>, tanpa training, inferensi <strong>~1 ms di CPU</strong>, dan langsung bisa mengecek urutan &amp; arah coretan.</p>
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>2. Apa bedanya 2D DTW yang dipakai di sini sama DTW 1D biasa?</summary>
+          <div class="qa-body">
+            <p>Pada DTW 1D, data cuma 1 dimensi (misal amplitudo suara per waktu). Kalau titik <code>(x, y)</code> dipaksa jadi 1D <code>[x1, y1, x2, y2, ...]</code>, algoritma bisa keliru membandingkan nilai X dengan nilai Y. Di <strong>2D DTW (<code>dtw_ndim</code>)</strong>, setiap elemen adalah vektor 2D <code>(x, y)</code> dan biaya perbandingannya adalah jarak spasial Euclidean <code>sqrt(Δx² + Δy²)</code>.</p>
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>3. Kalau user nulisnya kecepetan atau kelambatan, apa gak bikin jarak DTW-nya rusak?</summary>
+          <div class="qa-body">
+            <p>Tidak, karena di tahap preprocessing kita pakai <strong>Arc-Length Resampling ke N = 32 titik</strong>. Jadi entah user menarik garis dalam 0.2 detik (dapat 8 titik mentah) atau 3 detik (dapat 150 titik mentah), keduanya diinterpolasi ulang menjadi tepat 32 titik yang jarak spasialnya seragam sepanjang lintasan.</p>
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>4. Kenapa normalisasi dilakukan satu karakter utuh, gak per coretan saja?</summary>
+          <div class="qa-body">
+            <p>Kalau tiap coretan dinormalisasi sendiri ke pusat <code>(0, 0)</code>, informasi posisi relatif antar coretan langsung hilang. Contoh paling jelas adalah huruf <span class="jp">こ</span>: garis atas dan garis bawahnya akan menumpuk jadi satu di tengah, sehingga bentuk hurufnya rusak.</p>
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>5. Kenapa pakai Sakoe-Chiba window = 6? Kalau gak pakai window emang kenapa?</summary>
+          <div class="qa-body">
+            <p>Tanpa batas window, DTW terlalu fleksibel dan bisa melakukan <em>pathological warping</em>—memasangkan awal coretan satu dengan akhir coretan lain, sehingga huruf yang beda malah punya jarak kecil. Dengan <code>window = 6</code> (±18% dari 32 titik), jalur warping dibatasi dekat diagonal sehingga tetap toleran terhadap variasi posisi lengkungan, tapi lebih akurat dan komputasinya lebih hemat.</p>
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>6. Kenapa hasil evaluasinya bisa 100%? Apakah itu overfitting?</summary>
+          <div class="qa-body">
+            <p>Bukan overfitting dalam arti model deep learning menghafal data latih—karena model kita memang tidak melalui fase training bobot. Nilai 100% terjadi karena evaluasi 138 sampel itu menggunakan <strong>data uji augmentasi</strong> (rotasi, skala, geser, noise, time-warp) dari template KanjiVG yang jumlah dan urutan coretannya sama. Ini membuktikan pipeline normalisasi dan 2D DTW kita <em>invariant</em> terhadap posisi, ukuran, dan kecepatan tulis. Untuk tulisan manusia asli yang gaya coretannya bisa beda, kami sudah sediakan halaman <code>/record</code> untuk menambah sampel nyata dan variasi template.</p>
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>7. Apa yang terjadi kalau user nulis jumlah coretannya salah (misal き ditulis 3 coretan)?</summary>
+          <div class="qa-body">
+            <p>Karena sistem melakukan pre-filtering berdasarkan jumlah coretan (untuk efisiensi dan ketepatan <em>kakijun</em>), input 3 coretan hanya akan dicocokkan dengan 13 kandidat Hiragana 3-coretan (seperti <span class="jp">さ</span>), bukan <span class="jp">き</span> (4 coretan). Itu memang konsekuensi trade-off desain online berbasis stroke-count; solusinya di pengembangan lanjutan bisa menambah varian template gaya tulis sambung (misal <span class="jp">き</span> versi 3 coretan) di <code>data/templates/</code>.</p>
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>8. Kenapa cek urutan coretan (kakijun) dibuat "lazy" (tidak selalu jalan)?</summary>
+          <div class="qa-body">
+            <p>Karena jumlah permutasi tumbuh faktorial (untuk 4 coretan ada <code>4! = 24</code> permutasi). Kalau setiap prediksi normal selalu mengecek semua permutasi, latensi jadi boros padahal sebagian besar tulisan urutannya sudah benar. Dengan <em>lazy trigger</em> (hanya jalan jika jarak terbaik normal <code>&gt; 0.30</code>), prediksi normal tetap secepat ~1 ms, tapi begitu urutan terbalik langsung terdeteksi.</p>
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>9. Gimana sistem bedain antara "salah nulis huruf" sama "urutan coretannya kebalik"?</summary>
+          <div class="qa-body">
+            <p>Kita pakai <strong>rasio perbaikan 0.75</strong>. Jika setelah urutan coretan ditukar (permutasi) jarak DTW-nya turun drastis menjadi <strong>kurang dari 75%</strong> jarak pencocokan normal (perbaikan minimal 25%), barulah sistem menyimpulkan bahwa hurufnya benar tapi urutannya tertukar. Kalau setelah ditukar jaraknya tetap buruk, berarti memang bukan kesalahan urutan.</p>
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>10. Bagian mana yang paling bikin sistem cepat (~1 ms)?</summary>
+          <div class="qa-body">
+            <p>Ada tiga faktor utama: (1) <strong>Pre-filtering jumlah coretan</strong> memangkas kandidat dari 46 jadi cuma 5–17 huruf, (2) <strong>C-extension <code>dtaidistance</code> + Sakoe-Chiba window=6</strong> membuat perhitungan 2D DTW ~95× lebih cepat dari Python murni, dan (3) <strong>Lazy Kakijun + caching matriks S×S</strong> menghindari perhitungan permutasi yang tidak perlu.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- SECTION 11 -->
+      <section id="sec-11">
+        <h2><span class="sec-num">11</span> Skenario Presentasi &amp; Demo 5 Menit</h2>
+        <p>
+          Kalau besok maju presentasi, ikutin urutan santai ini biar kelihatan menguasai materi banget:
+        </p>
+
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-dot">1</div>
+            <div>
+              <strong>Buka dengan Google Slides (2 menit):</strong> Jelasin singkat beda <em>online</em> vs <em>offline</em>, lalu tunjukin 4 kotak pipeline (KanjiVG → Preprocessing → 2D DTW Sakoe-Chiba → Lazy Kakijun) dan hasil grafik 300 DPI.
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">2</div>
+            <div>
+              <strong>Intip Google Colab sebentar (1 menit):</strong> Tunjukin struktur kode per bagian dan bukti evaluasi 138 sampel (Top-1/Top-3 100%, 0 error di pasangan mirip <span class="jp">め/ぬ</span>, <span class="jp">あ/お</span>, <span class="jp">わ/れ/ね</span>, <span class="jp">さ/き</span>) + latensi ~1 ms.
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-dot">3</div>
+            <div>
+              <strong>Pindah ke Live Demo Web Vercel (2 menit) — 3 Skenario "Wah":</strong>
+              <ul style="margin-top: 6px; margin-bottom: 0;">
+                <li><strong>Demo 1 (Normal):</strong> Gambar <span class="jp">あ</span> atau <span class="jp">こ</span> normal → langsung ketebak #1 dalam ~1 ms, Kakijun hijau (<em>Fast Path — Skipped</em>).</li>
+                <li><strong>Demo 2 (Urutan kebalik):</strong> Gambar <span class="jp">う</span> lengkungan bawah dulu baru garis atas → banner merah Kakijun langsung naik di atas Top-3: <em>Detected intended character: <span class="jp">う</span> (u), order [2, 1]</em>!</li>
+                <li><strong>Demo 3 (Arah kebalik):</strong> Gambar <span class="jp">し</span> dari bawah ke atas → sistem nangkep arah terbalik: <em>Stroke [1] reversed (matches <span class="jp">し</span>)</em>!</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout accent">
+          <div class="callout-title">Tips terakhir sebelum tidur:</div>
+          <p>
+            Kamu gak perlu hafalin tiap baris kode Python-nya. Yang penting kamu hafal <strong>kenapa</strong> tiap tahap itu ada: <em>normalisasi utuh biar <span class="jp">こ</span> gak numpuk, jaga rasio biar <span class="jp">し</span> gak gepeng, resample 32 titik biar gak kena efek kecepatan tulis, 2D DTW + Sakoe-Chiba ±6 biar lentur tapi gak ngawur, dan lazy kakijun biar cepat saat benar tapi pintar saat kebalik.</em> Udah itu aja kuncinya—semangat presentasinya!
+          </p>
+        </div>
+      </section>
+
+      <footer>
+        Hiragana 2D DTW Recognizer · Catatan Belajar Pribadi · Dataset referensi: KanjiVG (CC BY-SA 3.0)
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const fontUp = document.getElementById("fontUp");
+      const fontDown = document.getElementById("fontDown");
+      const progressBar = document.getElementById("progressBar");
+      const qaItems = Array.from(document.querySelectorAll("details.qa"));
+
+      // Theme toggle (default dark for comfortable night reading)
+      function syncThemeLabel() {
+        const isDark = html.getAttribute("data-theme") === "dark";
+        themeBtn.textContent = isDark ? "Mode Terang" : "Mode Malam";
+      }
+      themeBtn.addEventListener("click", () => {
+        const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        syncThemeLabel();
+      });
+      syncThemeLabel();
+
+      // Font size controls
+      let fontSize = 16.5;
+      function applyFont() {
+        html.style.setProperty("--base-size", fontSize + "px");
+      }
+      fontUp.addEventListener("click", () => { fontSize = Math.min(21, fontSize + 1); applyFont(); });
+      fontDown.addEventListener("click", () => { fontSize = Math.max(13.5, fontSize - 1); applyFont(); });
+
+      // Q&A open/close all
+      document.getElementById("openAllQa").addEventListener("click", () => {
+        qaItems.forEach((d) => (d.open = true));
+      });
+      document.getElementById("closeAllQa").addEventListener("click", () => {
+        qaItems.forEach((d) => (d.open = false));
+      });
+
+      // Reading progress & active TOC link
+      const sections = Array.from(document.querySelectorAll("main section[id]"));
+      const tocLinks = Array.from(document.querySelectorAll(".toc a"));
+
+      function onScroll() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        progressBar.style.width = pct + "%";
+
+        let currentId = sections[0] ? sections[0].id : "";
+        for (const sec of sections) {
+          if (sec.getBoundingClientRect().top <= 120) {
+            currentId = sec.id;
+          }
+        }
+        tocLinks.forEach((a) => {
+          a.classList.toggle("active", a.getAttribute("href") === "#" + currentId);
+        });
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>
