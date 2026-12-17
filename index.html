@@ -366,6 +366,27 @@
       background: color-mix(in srgb, var(--surface) 90%, var(--blue) 10%);
     }
 
+    .script-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .script-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .script-tag {
+      font-family: ui-monospace, monospace; font-size: 0.72rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    }
+    .script-quote {
+      margin: 0; color: var(--text); font-size: 0.94rem; line-height: 1.72;
+    }
+    .script-quote p { color: var(--text); margin: 0 0 8px; }
+    .script-quote p:last-child { margin-bottom: 0; }
+    .script-note {
+      font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; font-style: italic;
+    }
+
     footer {
       margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border);
       text-align: center; font-size: 0.8rem; color: var(--text-muted);
@@ -410,6 +431,7 @@
       <a href="#part-6">Bagian 6 · Kanvas Colab (18)</a>
       <a href="#kamus">Kamus Variabel &amp; Fungsi</a>
       <a href="#qa">10 Pertanyaan Dosen</a>
+      <a href="#presentasi">Naskah Presentasi (5–7 mnt)</a>
       <div class="toc-title" style="margin-top:12px;">Lompat ke Cell</div>
       <div class="toc-cells">
         <a href="#cell-1">1</a><a href="#cell-2">2</a><a href="#cell-3">3</a><a href="#cell-4">4</a><a href="#cell-5">5</a><a href="#cell-6">6</a><a href="#cell-7">7</a><a href="#cell-8">8</a><a href="#cell-9">9</a><a href="#cell-10">10</a><a href="#cell-11">11</a><a href="#cell-12">12</a><a href="#cell-13">13</a><a href="#cell-14">14</a><a href="#cell-15">15</a><a href="#cell-16">16</a><a href="#cell-17">17</a><a href="#cell-18">18</a>
@@ -568,9 +590,9 @@
                 <div class="line-row">
                   <div class="line-code-wrap">
                     <span class="line-no">L2</span>
-                    <pre><code>!apt-get -qq update &amp;&amp; apt-get -qq install -y fonts-ipafont-gothic &gt; /dev/null 2&gt;&amp;1 || true</code></pre>
+                    <pre><code>!apt-get -qq update &gt; /dev/null 2&gt;&amp;1; apt-get -qq install -y fonts-ipafont-gothic &gt; /dev/null 2&gt;&amp;1 || true</code></pre>
                   </div>
-                  <div class="line-desc">Update daftar paket Ubuntu Colab (<code>apt-get update</code>) lalu install font Jepang <code>IPAGothic</code>. Bagian <code>&gt; /dev/null 2&gt;&amp;1 || true</code> menyembunyikan log panjang dan mencegah error kalau dijalankan di Windows/Mac.</div>
+                  <div class="line-desc">Update daftar paket Ubuntu Colab (<code>apt-get update</code>) lalu lanjut install font Jepang <code>IPAGothic</code> (pakai <code>;</code> bukan <code>&amp;&amp;</code> supaya <code>install</code> tetap jalan walau ada 1 repo eksternal Colab yang warning).</div>
                 </div>
                 
             </div>
@@ -3242,12 +3264,12 @@ plt.show()</code></pre>
                     <pre><code>  const getPt = (e) =&gt; {
     const r = cv.getBoundingClientRect();
     return [
-      Math.max(0, Math.min(320, e.clientX - r.left)),
-      Math.max(0, Math.min(320, e.clientY - r.top)),
+      Math.max(0, Math.min(320, (e.clientX - r.left) * (320 / r.width))),
+      Math.max(0, Math.min(320, (e.clientY - r.top) * (320 / r.height))),
     ];
   };</code></pre>
                   </div>
-                  <div class="line-desc">Fungsi <code>getPt(e)</code>: hitung posisi kursor <code>[x, y]</code> relatif terhadap pojok kiri-atas kanvas, lalu kunci (<code>Math.max/min</code>) di rentang <code>0..320</code>.</div>
+                  <div class="line-desc">Fungsi <code>getPt(e)</code>: hitung posisi kursor <code>[x, y]</code> relatif terhadap kanvas sekaligus dikalikan skala <code>320 / r.width</code> dan <code>320 / r.height</code> (biar tinta tetap tepat di ujung kursor walau browser di-zoom!), lalu kunci di <code>0..320</code>.</div>
                 </div>
                 
                 <div class="line-row">
@@ -3523,6 +3545,78 @@ plt.show()</code></pre>
           <summary>10. Mana saja yang pakai library dan mana yang ditulis manual?</summary>
           <div class="qa-body">Yang pakai library: <code>svgpathtools</code> (baca kurva SVG), <code>dtaidistance</code> (mesin hitung 2D DTW di C), <code>sklearn.metrics</code> (hanya <code>accuracy_score</code> &amp; <code>confusion_matrix</code>), dan <code>matplotlib</code> (grafik). Yang ditulis manual: <strong>seluruh preprocessing</strong> (Cell 6–8), <strong>agregasi multi-stroke</strong> (Cell 10), <strong>pre-filter &amp; k-NN Top-3</strong> (Cell 11–12), <strong>augmentasi</strong> (Cell 14), dan <strong>kanvas HTML5</strong> (Cell 18).</div>
         </details>
+      </section>
+
+      <!-- NASKAH PRESENTASI -->
+      <section id="presentasi">
+        <h2><span class="sec-num">SCRIPT</span> Naskah Presentasi Siap Baca (±5 Menit · Fokus Inti, Alur Cell, &amp; UI)</h2>
+        <p>Fokus ke <strong>inti proyek</strong> (tanpa bahas kode baris-per-baris), lalu <strong>ringkasan tiap bagian cell Colab</strong>, dan <strong>demo UI kanvas langsung di Colab</strong>:</p>
+
+        <div class="script-card">
+          <div class="script-head"><h3>1. Pembukaan &amp; Inti Proyek</h3><span class="script-tag">Slide 1–2 · ~1 mnt</span></div>
+          <div class="script-quote">
+            <p>“Selamat pagi/siang Bapak/Ibu dosen dan teman-teman. Hari ini saya/kami mempresentasikan proyek Pengenalan Pola berjudul <strong>Pengenalan Tulisan Tangan Hiragana Berbasis Stroke Trajectory dan 2D Dynamic Time Warping (DTW)</strong>.”</p>
+            <p>“Intinya, kami bikin sistem untuk mengenali <strong>46 huruf Hiragana dasar</strong> (<code>あ</code> sampai <code>ん</code>) secara <em>online</em>—bukan dari foto/gambar piksel kayak CNN atau OCR, tapi langsung membaca <strong>lintasan gerakan coretan tangan</strong> saat ditulis di kanvas.”</p>
+            <p>“Keunggulannya: tidak perlu ribuan data latih atau training lama. Cukup pakai <strong>1 template referensi per huruf</strong> dari dataset resmi <strong>KanjiVG</strong> (yang punya urutan coretan standar Jepang), dan prediksinya langsung keluar real-time di CPU sekitar <strong>1 milidetik</strong>.”</p>
+          </div>
+        </div>
+
+        <div class="script-card">
+          <div class="script-head"><h3>2. Cara Kerja Singkat (4 Tahap Inti)</h3><span class="script-tag">Slide 3–5 · ~1.5 mnt</span></div>
+          <div class="script-note">Sambil menunjuk diagram alur &amp; 2 grafik (Preprocessing + Warping Path)</div>
+          <div class="script-quote">
+            <p>“Alur sistemnya simpel, cuma 4 tahap:”</p>
+            <p>“<strong>Pertama, Dataset KanjiVG:</strong> 46 huruf Gojuon (1–4 coretan) diambil lintasan coretannya sebagai template acuan.”</p>
+            <p>“<strong>Kedua, Preprocessing:</strong> supaya tulisan kecil/besar, miring posisi, atau nulis cepat/pelan tetap sebanding, satu huruf utuh digeser ke tengah, disamakan ukurannya tanpa bikin huruf gepeng (seperti <strong>し</strong>) dan tanpa bikin coretan bertumpuk (seperti <strong>こ</strong>), lalu tiap coretan dijadikan tepat <strong>32 titik merata</strong>.”</p>
+            <p>“<strong>Ketiga, Pre-filter &amp; 2D DTW:</strong> sistem menyaring kandidat sesuai jumlah coretan dulu (jadi gak perlu cek semua 46 huruf), lalu mengukur kemiripan bentuk coretan pakai <strong>2D DTW dengan batas Sakoe-Chiba ±6</strong> supaya pencocokannya tetap lentur tapi gak melar keluar jalur.”</p>
+            <p>“<strong>Keempat, Ranking Top-3:</strong> kandidat dengan jarak paling kecil diambil sebagai prediksi Top-3.”</p>
+          </div>
+        </div>
+
+        <div class="script-card">
+          <div class="script-head"><h3>3. Hasil Evaluasi &amp; Keterbatasan</h3><span class="script-tag">Slide 6–7 · ~45 dtk</span></div>
+          <div class="script-note">Sambil menunjuk Confusion Matrix 46×46</div>
+          <div class="script-quote">
+            <p>“Untuk uji ketahanannya, kami tes pada <strong>138 sampel augmentasi</strong> (3 variasi per huruf: digeser, diubah ukuran, dimiringkan, diubah kecepatan tulis, dan diberi noise). Hasilnya seperti di Confusion Matrix ini: <strong>Top-1 dan Top-3 mencapai 100%</strong> dengan latensi ~<strong>1 milidetik</strong>, termasuk 0 error pada huruf yang sering ketuker seperti <code>め/ぬ</code>, <code>あ/お</code>, <code>わ/れ/ね</code>, dan <code>さ/き</code>.”</p>
+            <p>“Secara jujur, hasil 100% ini masih pada data augmentasi dengan jumlah coretan standar. Kalau tulisan tangan manusia asli yang coretannya digabung atau sangat cepat, akurasi tentu bisa turun—dan ke depannya bisa ditingkatkan dengan menambah variasi template tulisan tangan asli.”</p>
+          </div>
+        </div>
+
+        <div class="script-card">
+          <div class="script-head"><h3>4. Walkthrough Cepat di Google Colab (Fungsi Tiap Bagian)</h3><span class="script-tag">Colab · ~45 dtk</span></div>
+          <div class="script-note">Scroll santai dari atas ke bawah—cukup sebut tiap bagian ngapain, gak usah baca kode!</div>
+          <div class="script-quote">
+            <p>“Di Google Colab ini seluruh alurnya sudah kami pisah rapi jadi 6 bagian biar mudah dijalankan:”</p>
+            <p>
+              • <strong>Bagian 1 (Cell 1–2):</strong> Install library DTW + font Jepang agar huruf Hiragana tampil normal di grafik.<br/>
+              • <strong>Bagian 2 (Cell 3–5):</strong> Ambil 46 huruf Gojuon dari KanjiVG dan simpan koordinat tiap coretannya ke JSON.<br/>
+              • <strong>Bagian 3 (Cell 6–9):</strong> Normalisasi posisi &amp; ukuran, resampling ke 32 titik, plus grafik perbandingan data mentah vs hasil preprocessing.<br/>
+              • <strong>Bagian 4 (Cell 10–13):</strong> Perhitungan jarak 2D DTW, pengelompokan template 1–4 coretan, fungsi prediksi Top-3, dan tes kecocokan 46/46 template.<br/>
+              • <strong>Bagian 5 (Cell 14–17):</strong> Evaluasi 138 sampel augmentasi, cek huruf mirip, grafik jalur warping DTW, dan Confusion Matrix 46 kelas.<br/>
+              • <strong>Bagian 6 (Cell 18):</strong> Implementasi UI kanvas interaktif untuk uji coba langsung di Colab.
+            </p>
+          </div>
+        </div>
+
+        <div class="script-card">
+          <div class="script-head"><h3>5. Implementasi UI Kanvas &amp; Demo Live di Colab</h3><span class="script-tag">Cell 18 · ~1 mnt</span></div>
+          <div class="script-note">Tunjukkan tampilan kanvas di bagian paling bawah notebook Colab</div>
+          <div class="script-quote">
+            <p>“Di Bagian 6 ini kami buatkan <strong>UI kanvas interaktif langsung di dalam Colab</strong> memakai HTML5 Canvas yang terhubung ke fungsi Python <code>predict()</code> lewat callback Colab.”</p>
+            <p>“Di sisi kiri ada area gambar 320×320 dengan garis bantu, pewarnaan &amp; nomor urut coretan otomatis (<code>1, 2, 3</code>), tombol <code>Undo / Clear / Predict</code>, serta filter ketukan tidak sengaja (<code>&lt; 6 px</code>) biar sentuhan touchpad gak ikut terhitung. Di sisi kanan langsung tampil <strong>hasil prediksi Top-3</strong> lengkap dengan jarak DTW dan waktu komputasinya dalam milidetik.”</p>
+            <p><strong>Demo Cepat Langsung di Kanvas Colab:</strong><br/>
+            1) <em>Tulis huruf 1 coretan (<strong>し</strong> atau <strong>の</strong>)</em> → klik <strong>Predict</strong>, langsung muncul Top-3 &amp; latensi ~1 ms.<br/>
+            2) <em>Tulis huruf 2 coretan (<strong>こ</strong> atau <strong>う</strong>)</em> → perhatikan nomor coretan <code>1, 2</code> dan penghitung <code>Strokes: 2</code>, klik <strong>Predict</strong>.<br/>
+            3) <em>Tulis huruf 3 coretan (<strong>あ</strong>)</em> → klik <strong>Predict</strong> untuk menunjukkan pengenalan huruf yang lebih kompleks.</p>
+          </div>
+        </div>
+
+        <div class="script-card">
+          <div class="script-head"><h3>6. Penutup</h3><span class="script-tag">Closing · 15 dtk</span></div>
+          <div class="script-quote">
+            <p>“Sekian presentasi dan demo proyek pengenalan tulisan tangan Hiragana berbasis Stroke Trajectory dan 2D DTW dari saya/kami. Terima kasih banyak—kalau Bapak/Ibu atau teman-teman mau bertanya atau coba nulis huruf tertentu langsung di kanvasnya, silakan.”</p>
+          </div>
+        </div>
       </section>
 
       <footer>
