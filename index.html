@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#141311" id="metaThemeColor" />
-  <title>Naskah Video YouTube (10–11 Menit · Sinkron Urutan Notebook) — Hiragana 2D DTW</title>
+  <title>Naskah Video YouTube (10–11 Menit) — Hiragana 2D DTW</title>
   <style>
     :root {
       --bg: #141311;
@@ -254,20 +254,20 @@
       </div>
     </div>
     <nav class="jumpbar" aria-label="Lompat Bagian">
-      <a class="jump-pill active" href="#seg-0">Intro &amp; Alur (1–6)</a>
+      <a class="jump-pill active" href="#seg-0">Intro &amp; Alur (1–5)</a>
       <a class="jump-pill" href="#seg-1">Bab 1</a>
       <a class="jump-pill" href="#seg-2">Bab 2 (2.1–2.3)</a>
       <a class="jump-pill" href="#seg-3">Bab 3 (3.1–3.4)</a>
-      <a class="jump-pill" href="#seg-4">Bab 4 (4.1–4.5)</a>
+      <a class="jump-pill" href="#seg-4">Bab 4 (4.1–4.4)</a>
       <a class="jump-pill" href="#seg-5">Bab 5 (5.1–5.4)</a>
-      <a class="jump-pill" href="#seg-6">Bab 6 &amp; Demo Web</a>
+      <a class="jump-pill" href="#seg-6">Bab 6 &amp; Demo</a>
       <a class="jump-pill" href="#seg-7">Penutup &amp; YT</a>
     </nav>
   </header>
 
   <main>
     <div class="hero">
-      <span class="hero-tag">100% Urut Persis Notebook (1 → 2.1–2.3 → 3.1–3.4 → 4.1–4.5 → 5.1–5.4 → 6)</span>
+      <span class="hero-tag">100% Urut Notebook (1 → 2.1–2.3 → 3.1–3.4 → 4.1–4.4 → 5.1–5.4 → 6)</span>
       <h1>Naskah Video YouTube (10–11 Menit) — Hiragana Stroke Trajectory &amp; 2D DTW</h1>
       <p>Tinggal scroll Google Colab lurus dari atas ke bawah sambil ikuti nomor sub-babnya! Timer di atas otomatis jadi <strong>hijau</strong> begitu tembus <code>10:00</code>.</p>
     </div>
@@ -276,40 +276,40 @@
       <h3>Checklist 10 Detik Sebelum Klik Record</h3>
       <div class="prep-list">
         <label><input type="checkbox" /> <span><strong>Tab 1:</strong> Buka Google Colab (<code>Hiragana_DTW_Colab.ipynb</code>) → klik <strong>Run All</strong> dulu biar semua output &amp; 3 grafik sudah tampil, lalu scroll balik ke paling atas.</span></label>
-        <label><input type="checkbox" /> <span><strong>Tab 2:</strong> Buka Web Demo Live (Vercel), pastikan kanvas bersih.</span></label>
+        <label><input type="checkbox" /> <span><strong>Tab 2 (opsional):</strong> Buka Web Demo Live (Vercel) kalau mau demo di web, atau cukup pakai kanvas Bab 6 langsung di Colab!</span></label>
         <label><input type="checkbox" /> <span>Zoom browser ke <strong>110%–125%</strong> supaya huruf Hiragana &amp; grafik tajam di video 1080p.</span></label>
       </div>
     </div>
 
-    <!-- SEGMEN 0: INTRO & ALUR SISTEM (1–6) -->
+    <!-- SEGMEN 0: INTRO & ALUR SISTEM (1–5) -->
     <section class="card active-card" id="seg-0">
       <div class="card-head">
-        <h2 class="card-title">Pembukaan &amp; Alur Kerja Sistem (Kotak 1 → 6)</h2>
+        <h2 class="card-title">Pembukaan &amp; Alur Kerja Sistem (Kotak 1 → 5)</h2>
         <div class="head-right">
-          <span class="time-badge">00:00 – 02:10</span>
+          <span class="time-badge">00:00 – 02:00</span>
           <button class="check-btn" type="button">Selesai</button>
         </div>
       </div>
-      <span class="screen-cue">Layar: Tab 1 (Colab) — Cell paling atas (gerakkan kursor menyusuri kotak Diagram 1 → 6)</span>
+      <span class="screen-cue">Layar: Tab 1 (Colab) — Cell paling atas (gerakkan kursor menyusuri kotak Diagram 1 → 5)</span>
       <p>
         “Halo semuanya, selamat pagi/siang/malam. Perkenalkan, nama saya <strong>[Nama Kamu]</strong>, NIM <strong>[NIM]</strong>, dari kelas <strong>[Kelas]</strong>.”
       </p>
       <p>
-        “Di video ini saya akan menjelaskan sekaligus mendemokan proyek <strong>Pengenalan Pola</strong> berjudul <strong>Pengenalan Tulisan Tangan Hiragana Berbasis Stroke Trajectory, 2D DTW, dan Lazy Kakijun</strong>—yang mengenali <strong>46 huruf Hiragana dasar</strong> (<code>あ</code>–<code>ん</code>) tanpa deep learning dan tanpa OCR dalam waktu ~<strong>1 milidetik</strong>.”
+        “Di video ini saya akan menjelaskan sekaligus mendemokan proyek mata kuliah <strong>Pengenalan Pola</strong> berjudul <strong>Pengenalan Tulisan Tangan Hiragana Berbasis Stroke Trajectory dan 2D Dynamic Time Warping (DTW)</strong>—yang mengenali <strong>46 huruf Hiragana dasar</strong> (<code>あ</code>–<code>ん</code>) tanpa deep learning dan tanpa OCR, dengan waktu prediksi sekitar <strong>1 milidetik</strong>.”
       </p>
-      <p>“Biar langsung kebayang seluruh prosesnya, kita lihat dulu <strong>6 tahap alur kerja sistemnya</strong> di diagram ini:”</p>
+      <p>“Biar langsung kebayang seluruh prosesnya, kita lihat dulu <strong>5 tahap alur kerja sistemnya</strong> di diagram ini:”</p>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">Kotak 1</span> Input Coretan (Stroke Trajectory)</div>
         <p>
-          “Pertama, input yang kita baca bukan gambar piksel, tapi <strong>stroke trajectory</strong>—yaitu <strong>urutan titik koordinat <code>[x, y]</code></strong> tiap coretan saat tangan menulis (plus filter ketukan nyasar <code>&lt; 6 px</code>). Jadi sistem langsung tahu jumlah, urutan, dan arah coretan.”
+          “Pertama, data yang kita baca bukan gambar piksel, tapi <strong>stroke trajectory</strong>—yaitu <strong>urutan titik koordinat <code>[x, y]</code></strong> tiap coretan saat tangan menulis (plus filter ketukan nyasar <code>&lt; 6 px</code>). Jadi sistem langsung tahu jumlah, urutan, dan arah coretannya.”
         </p>
       </div>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">Kotak 2</span> Preprocessing</div>
         <p>
-          “Kedua, seluruh coretan dalam satu huruf dinormalisasi posisinya ke tengah dan disamakan skalanya tanpa bikin gepeng, lalu dibagi ulang menjadi tepat <strong>32 titik merata</strong> per coretan supaya kecepatan tangan gak memengaruhi hasil.”
+          “Kedua, seluruh coretan dalam satu huruf dinormalisasi posisinya ke tengah dan disamakan skalanya tanpa bikin huruf gepeng, lalu dibagi ulang menjadi tepat <strong>32 titik merata</strong> per coretan supaya kecepatan tangan gak memengaruhi hasil.”
         </p>
       </div>
 
@@ -328,16 +328,9 @@
       </div>
 
       <div class="sub-part">
-        <div class="sub-label"><span class="nb-tag">Kotak 5</span> Lazy Kakijun Diagnostics</div>
+        <div class="sub-label"><span class="nb-tag">Kotak 5</span> Output, Evaluasi, &amp; Kanvas Interaktif</div>
         <p>
-          “Kelima, <strong>Lazy Kakijun</strong>—<em>kakijun</em> (<code>書き順</code>) artinya aturan urutan &amp; arah coretan baku Jepang. Jika jarak normal sudah kecil (<code>≤ 0.30</code>), pengecekan permutasi dilewati (<em>fast path</em> ~1 ms); baru kalau jaraknya besar (<code>&gt; 0.30</code>), sistem mengecek permutasi urutan dan arah coretan terbalik.”
-        </p>
-      </div>
-
-      <div class="sub-part">
-        <div class="sub-label"><span class="nb-tag">Kotak 6</span> Output, Evaluasi, &amp; Kanvas Interaktif</div>
-        <p>
-          “Terakhir, sistem menampilkan prediksi Top-3 + banner Kakijun, lengkap dengan evaluasi 138 sampel, 3 grafik visualisasi, dan demo kanvas interaktif. Sekarang kita bedah satu per satu sesuai urutan di notebook!”
+          “Terakhir, sistem menampilkan prediksi Top-3, lengkap dengan evaluasi 138 sampel, 3 grafik visualisasi, dan kanvas uji coba interaktif. Sekarang kita bedah satu per satu sesuai urutan di notebook!”
         </p>
       </div>
     </section>
@@ -347,16 +340,16 @@
       <div class="card-head">
         <h2 class="card-title">Bab 1 · Persiapan Environment</h2>
         <div class="head-right">
-          <span class="time-badge">02:20 – 02:55</span>
+          <span class="time-badge">02:00 – 02:45</span>
           <button class="check-btn" type="button">Selesai</button>
         </div>
       </div>
       <span class="screen-cue">Layar: Scroll ke "1. Persiapan Environment" (Cell 1 &amp; Cell 2)</span>
       <p>
-        “Sekarang kita masuk ke <strong>Bab 1 — Persiapan Environment</strong>. Di cell pertama kita install <code>dtaidistance</code> untuk mesin 2D DTW cepat berbasis bahasa C, <code>svgpathtools</code> untuk membaca kurva vektor SVG, serta font Jepang <code>IPAGothic</code> agar huruf Hiragana tidak keluar kotak-kotak di grafik.”
+        “Masuk ke <strong>Bab 1 — Persiapan Environment</strong>. Di cell pertama kita install <code>dtaidistance</code> untuk mesin 2D DTW cepat berbasis bahasa C, <code>svgpathtools</code> untuk membaca kurva vektor SVG, serta font Jepang <code>IPAGothic</code> agar huruf Hiragana tidak keluar kotak-kotak di grafik.”
       </p>
       <p>
-        “Di cell kedua kita import seluruh library, mendaftarkan font Jepang ke Matplotlib, lalu mengecek status C-extension. Bisa dilihat di outputnya, <strong><code>dtaidistance C-ext: True</code></strong>—artinya perhitungan DTW berjalan langsung di kode C, sekitar 95 kali lebih cepat dibanding Python murni.”
+        “Di cell kedua kita import seluruh library, mendaftarkan font Jepang ke Matplotlib lewat <code>addfont()</code>, lalu mengecek status C-extension. Bisa dilihat di outputnya, <strong><code>dtaidistance C-ext: True</code></strong>—artinya perhitungan DTW berjalan langsung di kode bahasa C, sekitar 95 kali lebih cepat dibanding Python biasa.”
       </p>
     </section>
 
@@ -365,7 +358,7 @@
       <div class="card-head">
         <h2 class="card-title">Bab 2 · Dataset Template KanjiVG (2.1 → 2.3)</h2>
         <div class="head-right">
-          <span class="time-badge">02:55 – 04:00</span>
+          <span class="time-badge">02:45 – 04:00</span>
           <button class="check-btn" type="button">Selesai</button>
         </div>
       </div>
@@ -374,14 +367,14 @@
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">2.1</span> Daftar 46 Huruf Gojuon</div>
         <p>
-          “Di <strong>2.1</strong>, kita definisikan daftar <strong>46 huruf Hiragana dasar</strong> dari <code>あ</code> sampai <code>ん</code> (tanpa dakuten seperti <code>が/ぱ</code> dan tanpa huruf kecil). Setiap huruf otomatis diubah ke kode Unicode 5 digit heksadesimal—misalnya <code>あ</code> jadi <code>03042</code>—karena nama file di repositori KanjiVG memakai format tersebut.”
+          “Di <strong>2.1</strong>, kita definisikan daftar <strong>46 huruf Hiragana dasar</strong> dari <code>あ</code> sampai <code>ん</code> (tanpa dakuten seperti <code>が/ぱ</code> dan tanpa huruf kecil). Setiap huruf otomatis diubah ke kode Unicode 5 digit heksadesimal—misalnya <code>あ</code> jadi <code>03042</code> dan <code>こ</code> jadi <code>03053</code>—sesuai nama file di repositori KanjiVG.”
         </p>
       </div>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">2.2</span> Fungsi Ekstraksi Coretan dari SVG</div>
         <p>
-          “Di <strong>2.2</strong>, fungsi <code>extract_svg_strokes</code> membaca file SVG dari KanjiVG, mengambil grup lintasan coretan resminya (<code>kvg:StrokePaths_</code>), lalu menyampel tiap garis kurva <code>&lt;path&gt;</code> menjadi <strong>64 titik koordinat <code>[x, y]</code></strong> secara berurutan sesuai urutan tulis resmi Jepang.”
+          “Di <strong>2.2</strong>, fungsi <code>extract_svg_strokes</code> membaca file SVG dari KanjiVG (lisensi CC BY-SA 3.0), mengambil grup lintasan coretan resminya (<code>kvg:StrokePaths_</code>), lalu menyampel tiap garis kurva <code>&lt;path&gt;</code> menjadi <strong>64 titik koordinat <code>[x, y]</code></strong> secara berurutan.”
         </p>
       </div>
 
@@ -398,7 +391,7 @@
       <div class="card-head">
         <h2 class="card-title">Bab 3 · Preprocessing Coretan (3.1 → 3.4)</h2>
         <div class="head-right">
-          <span class="time-badge">04:00 – 05:25</span>
+          <span class="time-badge">04:00 – 05:35</span>
           <button class="check-btn" type="button">Selesai</button>
         </div>
       </div>
@@ -407,28 +400,28 @@
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">3.1</span> Normalisasi Posisi &amp; Skala (Satu Karakter Utuh)</div>
         <p>
-          “Di <strong>3.1</strong>, kita atur <code>NUM_POINTS = 32</code> dan pagar anti-bagi-nol <code>EPS = 1e-6</code>. Fungsi <code>normalize_character</code> menggeser seluruh huruf ke pusat <code>(0, 0)</code> dan menyamakan skalanya ke <code>[-1, 1]</code> dari <strong>gabungan semua coretan sekaligus</strong>—supaya garis atas-bawah <code>こ</code> gak menumpuk—dan dibagi satu pembagi <code>max(lebar, tinggi) / 2</code> supaya huruf ramping seperti <code>し</code> gak gepeng.”
+          “Di <strong>3.1</strong>, kita atur <code>NUM_POINTS = 32</code> dan pengaman pembagian nol <code>EPS = 1e-6</code>. Fungsi <code>normalize_character</code> menggeser seluruh huruf ke pusat <code>(0, 0)</code> dan menyamakan skalanya ke <code>[-1, 1]</code> dari <strong>gabungan semua coretan sekaligus</strong>—supaya garis atas-bawah <code>こ</code> gak menumpuk—dan dibagi satu pembagi <code>max(lebar, tinggi) / 2</code> supaya huruf ramping seperti <code>し</code> gak gepeng.”
         </p>
       </div>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">3.2</span> Arc-Length Resampling (N = 32 Titik)</div>
         <p>
-          “Di <strong>3.2</strong>, fungsi <code>resample_arclength</code> menghitung panjang lintasan kumulatif coretan lalu membaginya ulang jadi tepat <strong>32 titik berjarak rata</strong>. Jadi mau nulis ngebut atau pelan, hasilnya selalu seragam. Outputnya juga dijaga tetap <strong>2D <code>(32, 2)</code> float64 rapat di memori</strong> (<code>ascontiguousarray</code>), tidak pernah di-flatten jadi 1D.”
+          “Di <strong>3.2</strong>, fungsi <code>resample_arclength</code> menghitung panjang lintasan kumulatif coretan lalu membaginya ulang jadi tepat <strong>32 titik berjarak rata</strong>. Jadi mau nulis cepat atau pelan, kepadatan titiknya selalu sama. Outputnya juga dijaga tetap <strong>2D <code>(32, 2)</code> float64 rapat di memori</strong> (<code>ascontiguousarray</code>), tidak pernah di-flatten jadi 1D.”
         </p>
       </div>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">3.3</span> Pipeline Gabungan <code>preprocess_strokes</code></div>
         <p>
-          “Di <strong>3.3</strong>, <code>preprocess_strokes</code> membungkus semuanya jadi satu pintu: membuang coretan kosong, memvalidasi format <code>(M, 2)</code> agar bebas <code>NaN/Infinity</code>, lalu menjalankan normalisasi dan resampling.”
+          “Di <strong>3.3</strong>, <code>preprocess_strokes</code> menggabungkan semuanya jadi satu langkah: membuang coretan kosong, memvalidasi bentuk <code>(M, 2)</code> agar bebas <code>NaN/Infinity</code>, lalu menjalankan normalisasi dan resampling.”
         </p>
       </div>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">3.4</span> Plot 1 — Perbandingan Data Mentah vs Hasil Preprocessing</div>
         <p>
-          “Di <strong>3.4</strong> kita lihat buktinya pada <code>し</code> (1 coretan), <code>こ</code> (2 coretan), dan <code>あ</code> (3 coretan). Baris atas data mentah 0–109, baris bawah hasil preprocessing <code>[-1, 1]</code> dengan 32 titik merata. Bisa dilihat <code>こ</code> jarak garisnya tetap terjaga, <code>し</code> gak melar, dan sumbu Y dibalik (<code>invert_yaxis</code>) karena titik <code>(0, 0)</code> SVG/Canvas ada di pojok kiri atas.”
+          “Di <strong>3.4</strong> kita lihat hasil visualnya pada <code>し</code> (1 coretan), <code>こ</code> (2 coretan), dan <code>あ</code> (3 coretan). Baris atas data mentah 0–109, baris bawah hasil preprocessing <code>[-1, 1]</code> dengan 32 titik merata. Bisa dilihat jarak garis <code>こ</code> tetap terjaga, <code>し</code> gak melar, dan sumbu Y dibalik (<code>invert_yaxis</code>) karena koordinat <code>(0, 0)</code> SVG dan Canvas ada di pojok kiri atas.”
         </p>
       </div>
     </section>
@@ -436,46 +429,39 @@
     <!-- BAB 4 -->
     <section class="card" id="seg-4">
       <div class="card-head">
-        <h2 class="card-title">Bab 4 · 2D DTW, k-NN, &amp; Lazy Kakijun (4.1 → 4.5)</h2>
+        <h2 class="card-title">Bab 4 · 2D DTW &amp; Klasifikasi k-NN (4.1 → 4.4)</h2>
         <div class="head-right">
-          <span class="time-badge">05:25 – 07:05</span>
+          <span class="time-badge">05:35 – 07:00</span>
           <button class="check-btn" type="button">Selesai</button>
         </div>
       </div>
-      <span class="screen-cue">Layar: Scroll perlahan dari 4.1 → 4.2 → 4.3 → 4.4 → 4.5</span>
+      <span class="screen-cue">Layar: Scroll perlahan dari 4.1 → 4.2 → 4.3 → 4.4</span>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">4.1</span> Fungsi Jarak 2D DTW</div>
         <p>
-          “Di <strong>4.1</strong>, <code>stroke_dtw</code> menghitung jarak 2D DTW dengan <code>DTW_WINDOW = 6</code> lalu membaginya dengan <code>sqrt(32)</code> biar skalanya konsisten di kisaran 0–1. Untuk huruf multi-coretan, <code>char_distance</code> menghitung rata-rata jaraknya sekaligus menyimpan jarak tiap coretan.”
+          “Di <strong>4.1</strong>, <code>stroke_dtw</code> menghitung jarak 2D DTW dengan batas Sakoe-Chiba <code>DTW_WINDOW = 6</code> lalu membaginya dengan <code>sqrt(32)</code> biar angkanya konsisten di kisaran 0–1. Untuk huruf yang punya lebih dari 1 coretan, <code>char_distance</code> menghitung rata-rata jarak 2D DTW dari seluruh coretannya.”
         </p>
       </div>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">4.2</span> Muat 46 Template &amp; Kelompokkan per Jumlah Coretan</div>
         <p>
-          “Di <strong>4.2</strong>, semua 46 template langsung dipreprocessing sekali di awal dan dimasukkan ke 4 keranjang jumlah coretan: <strong>1 coretan 11 huruf</strong>, <strong>2 coretan 17 huruf</strong>, <strong>3 coretan 13 huruf</strong>, dan <strong>4 coretan 5 huruf</strong>. Pre-filtering ini memangkas 63% sampai 89% hitungan saat prediksi.”
+          “Di <strong>4.2</strong>, semua 46 template langsung dipreprocessing sekali di awal dan dimasukkan ke 4 grup jumlah coretan: <strong>1 coretan 11 huruf</strong>, <strong>2 coretan 17 huruf</strong>, <strong>3 coretan 13 huruf</strong>, dan <strong>4 coretan 5 huruf</strong>. Pre-filtering ini memangkas 63% sampai 89% beban komputasi saat prediksi.”
         </p>
       </div>
 
       <div class="sub-part">
-        <div class="sub-label"><span class="nb-tag">4.3</span> Diagnosis Lazy Kakijun (Urutan &amp; Arah Coretan)</div>
+        <div class="sub-label"><span class="nb-tag">4.3</span> Fungsi Klasifikasi <code>predict()</code> (Pre-filter + k-NN Top-3)</div>
         <p>
-          “Di <strong>4.3</strong> ada implementasi <strong>Lazy Kakijun</strong> dengan ambang jarak <code>0.30</code> dan rasio perbaikan <code>0.75</code> (minimal membaik 25%). Saat mengecek permutasi urutan, kita pakai <strong>cache matriks <code>S × S</code></strong> biar pasangan coretan yang sama gak dihitung berulang—pada huruf 4 coretan ini menurunkan hitungan DTW dari 484 jadi cuma 84 kali! Selain urutan, kita juga cek arah coretan terbalik (<code>s[::-1]</code>).”
+          “Di <strong>4.3</strong>, <code>predict()</code> menyatukan alur klasifikasinya: preprocess input mentah, ambil kandidat yang jumlah coretannya sama, hitung jarak 2D DTW ke tiap kandidat, urutkan dari jarak paling kecil (k-NN manual tanpa <code>KNeighborsClassifier</code>), lalu kembalikan <strong>Top-3</strong> beserta lama proses dalam milidetik.”
         </p>
       </div>
 
       <div class="sub-part">
-        <div class="sub-label"><span class="nb-tag">4.4</span> Fungsi Klasifikasi <code>predict()</code></div>
+        <div class="sub-label"><span class="nb-tag">4.4</span> Tes Cepat Self-Match &amp; Kecepatan</div>
         <p>
-          “Di <strong>4.4</strong>, <code>predict()</code> menyatukan semuanya: preprocess input, saring kandidat sesuai jumlah coretan, hitung jarak 2D DTW ke tiap kandidat, urutkan untuk ambil <strong>Top-3</strong>, lalu panggil <code>diagnose_kakijun()</code>.”
-        </p>
-      </div>
-
-      <div class="sub-part">
-        <div class="sub-label"><span class="nb-tag">4.5</span> Tes Cepat Self-Match, Lazy Kakijun, &amp; Kecepatan</div>
-        <p>
-          “Di <strong>4.5</strong> kita uji cepat seluruh sistem: <strong>self-match 46/46 (100%)</strong> tanpa memicu permutasi dengan kecepatan ~<strong>1 milidetik</strong>. Lalu uji urutan ditukar pada <code>こ</code> dan <code>う</code> keduanya langsung mendeteksi <code>[2, 1]</code>, dan arah <code>し</code> dibalik langsung ketahuan coretan ke-1 terbalik.”
+          “Di <strong>4.4</strong> kita tes sanity check: seluruh 46 template diuji ke dirinya sendiri dan hasilnya <strong>self-match 46/46 (100%)</strong> dengan kecepatan rata-rata cuma sekitar <strong>1 milidetik per huruf</strong>!”
         </p>
       </div>
     </section>
@@ -485,7 +471,7 @@
       <div class="card-head">
         <h2 class="card-title">Bab 5 · Evaluasi Akurasi &amp; Visualisasi (5.1 → 5.4)</h2>
         <div class="head-right">
-          <span class="time-badge">07:05 – 08:30</span>
+          <span class="time-badge">07:00 – 08:30</span>
           <button class="check-btn" type="button">Selesai</button>
         </div>
       </div>
@@ -494,83 +480,80 @@
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">5.1</span> Fungsi Augmentasi Tulisan Tangan</div>
         <p>
-          “Di <strong>5.1</strong>, karena template KanjiVG terlalu rapi, kita buat fungsi <code>augment_strokes</code> untuk mensimulasikan variasi tulisan tangan: digeser acak, diubah ukuran 0.65×–2.4×, dimiringkan hingga ±6.5°, diubah kecepatan tulisnya, dan diberi noise tangan.”
+          “Di <strong>5.1</strong>, karena template KanjiVG terlalu rapi, kita buat fungsi <code>augment_strokes</code> untuk mensimulasikan variasi tulisan tangan: digeser acak, diubah skala 0.65×–2.4×, dimiringkan hingga ±6.5°, diubah kecepatan tulisnya, dan diberi noise tangan.”
         </p>
       </div>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">5.2</span> Evaluasi 138 Sampel Uji &amp; Pasangan Huruf Mirip</div>
         <p>
-          “Di <strong>5.2</strong> kita evaluasi <strong>138 sampel</strong> (46 huruf × 3 variasi). Hasilnya <strong>Top-1 dan Top-3 mencapai 100%</strong> dengan latensi rata-rata sekitar <strong>1 milidetik</strong>, termasuk 100% akurat di 4 kelompok huruf yang mirip: <code>め/ぬ</code>, <code>あ/お</code>, <code>わ/れ/ね</code>, dan <code>さ/き</code>.”
+          “Di <strong>5.2</strong> kita evaluasi <strong>138 sampel</strong> (46 huruf × 3 variasi). Hasilnya <strong>Top-1 dan Top-3 mencapai 100%</strong> dengan latensi rata-rata sekitar <strong>1 milidetik</strong>, termasuk 100% akurat pada 4 kelompok huruf Hiragana yang terkenal mirip: <code>め/ぬ</code>, <code>あ/お</code>, <code>わ/れ/ね</code>, dan <code>さ/き</code>.”
         </p>
       </div>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">5.3</span> Plot 2 — Jalur Warping 2D DTW &amp; Batas Sakoe-Chiba (<code>し</code>)</div>
         <p>
-          “Di <strong>5.3</strong>, ini bukti visual cara kerja 2D DTW pada <code>し</code> yang kita bahas di awal: di kiri garis abu-abu menunjukkan pasangan titik 2D-nya; di kanan matriks jarak 32×32 dengan garis kuning pagar <strong>Sakoe-Chiba ±6</strong> dan garis merah jalur warping optimalnya.”
+          “Di <strong>5.3</strong>, ini bukti visual cara kerja 2D DTW pada huruf <code>し</code>: di kiri garis abu-abu memperlihatkan pasangan titik 2D antara sampel uji dan template; di kanan matriks jarak 32×32 dengan garis kuning pagar <strong>Sakoe-Chiba ±6</strong> dan garis merah jalur warping optimalnya.”
         </p>
       </div>
 
       <div class="sub-part">
         <div class="sub-label"><span class="nb-tag">5.4</span> Plot 3 — Confusion Matrix 46 Kelas &amp; Keterbatasan</div>
         <p>
-          “Di <strong>5.4</strong>, Confusion Matrix 46×46 membentuk garis diagonal biru bersih tanpa error di luar diagonal. Sebagai catatan jujur, angka 100% ini masih pada data augmentasi dengan jumlah coretan standar—pada tulisan tangan manusia asli yang coretannya digabung, akurasi bisa turun dan ke depannya bisa ditingkatkan dengan menambah variasi template (<em>few-shot</em> <code>k=3</code>).”
+          “Di <strong>5.4</strong>, Confusion Matrix 46×46 membentuk garis diagonal biru bersih tanpa error di luar diagonal. Sebagai catatan jujur, angka 100% ini masih pada data augmentasi dengan jumlah coretan standar—pada tulisan tangan manusia asli yang coretannya digabung atau sangat cepat, akurasi bisa turun dan ke depannya bisa ditingkatkan dengan menambah variasi template tulisan tangan asli.”
         </p>
       </div>
     </section>
 
-    <!-- BAB 6 & LIVE DEMO WEB -->
+    <!-- BAB 6 & DEMO -->
     <section class="card" id="seg-6">
       <div class="card-head">
-        <h2 class="card-title">Bab 6 (Colab) → Live Demo Aplikasi Web (5 Skenario)</h2>
+        <h2 class="card-title">Bab 6 · Uji Coba Langsung di Kanvas (5 Skenario Demo)</h2>
         <div class="head-right">
-          <span class="time-badge">08:30 – 10:35</span>
+          <span class="time-badge">08:30 – 10:30</span>
           <button class="check-btn" type="button">Selesai</button>
         </div>
       </div>
-      <span class="screen-cue">Layar: Tunjuk sekilas Bab 6 di Colab → lalu pindah ke Tab 2 (Web Demo Vercel)</span>
+      <span class="screen-cue">Layar: Bab 6 Kanvas Colab (atau pindah ke Tab 2 Web Vercel — pilih yang paling nyaman!)</span>
       <p>
-        “Di <strong>Bab 6</strong> paling bawah Colab ini sebenarnya sudah tersedia kanvas uji coba interaktifnya langsung, lengkap dengan Top-3 dan Kakijun. Nah, biar tampilannya lebih maksimal dan bisa dicoba publik, mesin yang sama persis sudah kami jadikan <strong>aplikasi web live</strong> dengan Flask + HTML5 Canvas di Vercel—yuk kita langsung demo!”
+        “Sekarang kita masuk ke <strong>Bab 6 — Demo Uji Coba Langsung</strong>! Di sisi kiri ada kanvas tulis dengan garis bantu, nomor urut coretan otomatis (<code>1, 2, 3</code>), tombol <code>Undo / Clear / Predict</code>, serta <strong>filter ketukan tidak sengaja &lt; 6 px</strong> supaya sentuhan touchpad gak ikut terhitung. Di sisi kanan langsung tampil <strong>hasil prediksi Top-3</strong>, jarak DTW, dan waktu eksekusi dalam milidetik.”
       </p>
-      <p>
-        “<em>(Pindah Tab 2: Web Vercel)</em> Di sebelah kiri ada papan tulis kanvas lengkap dengan garis bantu, nomor urut coretan otomatis (<code>1, 2, 3</code>), tombol <code>Undo / Clear / Predict</code>, opsi <code>k=1 / k=3</code>, checkbox <code>Check Kakijun</code>, dan <strong>filter ketukan tidak sengaja &lt; 6 px</strong> biar sentuhan touchpad gak ikut terhitung. Di kanan tampil kartu <strong>Top-3 Predictions</strong>, bar jarak DTW, badge latensi, dan panel <strong>Kakijun Diagnostics</strong>.”
-      </p>
-      <p style="margin-bottom:10px;">“Kita uji 5 skenario langsung:”</p>
+      <p style="margin-bottom:10px;">“Kita coba langsung 5 skenario biar kelihatan performanya dari 1 coretan sampai 4 coretan:”</p>
 
       <div class="demo-step">
         <div class="demo-num">1</div>
         <div>
-          <strong>Tulisan Normal (<code>あ</code> — 3 coretan) → Predict</strong><br />
-          “Langsung ketebak <strong><code>あ</code> (a)</strong> di peringkat #1 dalam ~1 milidetik, dan panel Kakijun hijau (<em>Fast Path — Skipped</em>).”
+          <strong>Huruf 1 Coretan (<code>し</code> atau <code>の</code>) → Predict</strong><br />
+          “Langsung terdeteksi tepat di peringkat #1 dalam waktu sekitar ~1 milidetik, dengan jarak DTW sangat kecil.”
         </div>
       </div>
       <div class="demo-step">
         <div class="demo-num">2</div>
         <div>
-          <strong>Huruf 4 Coretan (<code>ほ</code> atau <code>た</code>) → Clear → Predict</strong><br />
-          “Di grup 4 coretan cuma ada 5 kandidat, jadi huruf yang lebih kompleks pun langsung dikenali cepat &amp; tepat di #1.”
+          <strong>Huruf 2 Coretan (<code>こ</code> atau <code>う</code>) → Clear → Predict</strong><br />
+          “Penghitung otomatis membaca 2 coretan (nomor <code>1, 2</code>), menyaring ke 17 kandidat, dan langsung menebak tepat di #1.”
         </div>
       </div>
       <div class="demo-step">
         <div class="demo-num">3</div>
         <div>
-          <strong>Pasangan Huruf Mirip (<code>め</code> lalu <code>ぬ</code>) → Clear → Predict</strong><br />
-          “Bedanya cuma di simpul kecil di ujung akhir. <em>(Gambar <code>め</code> → Predict, lalu Clear → gambar <code>ぬ</code> → Predict)</em> Keduanya tetap dibedakan akurat di peringkat #1.”
+          <strong>Huruf 3 &amp; 4 Coretan (<code>あ</code> lalu <code>ほ</code> / <code>た</code>) → Clear → Predict</strong><br />
+          “Untuk huruf yang lebih kompleks dengan 3 dan 4 coretan pun, pre-filtering membuat hasil tetap akurat dan super cepat.”
         </div>
       </div>
       <div class="demo-step">
         <div class="demo-num">4</div>
         <div>
-          <strong>Urutan Coretan Terbalik (<code>う</code>: lengkungan dulu baru garis atas) → Clear → Predict</strong><br />
-          “Secara strict order memang bergeser ke kandidat lain, tapi lihat banner merah <strong>Kakijun Diagnostics</strong> langsung naik ke atas Top-3 dan mendeteksi maksud penulis sebenarnya adalah <strong><code>う</code> (u)</strong> dengan urutan <code>[2, 1]</code>!”
+          <strong>Pasangan Huruf Mirip (<code>め</code> lalu <code>ぬ</code>) → Clear → Predict</strong><br />
+          “Bedanya cuma di simpul kecil di ujung akhir. <em>(Gambar <code>め</code> → Predict, lalu Clear → gambar <code>ぬ</code> → Predict)</em> Keduanya tetap bisa dibedakan dengan akurat di peringkat #1!”
         </div>
       </div>
       <div class="demo-step">
         <div class="demo-num">5</div>
         <div>
-          <strong>Arah Terbalik (<code>し</code> dari bawah ke atas) &amp; Tes 5 Coretan → Clear → Predict</strong><br />
-          “Saat <code>し</code> ditarik dari bawah ke atas, sistem langsung menangkap coretan ke-1 arahnya terbalik dan cocok dengan <strong><code>し</code> (shi)</strong>. <em>(Clear → gores 5 garis pendek → Predict)</em> Dan kalau lebih dari 4 coretan, sistem menanganinya dengan rapi (<em>No match</em>, rentang 1–4 coretan) tanpa crash.”
+          <strong>Tes Ketukan Nyasar (&lt; 6 px) &amp; Batas 5 Coretan → Clear → Predict</strong><br />
+          “<em>(Klik ringan 1 titik di kanvas)</em> Ketukan tidak sengaja langsung otomatis diabaikan, <code>Strokes</code> tetap 0. <em>(Lalu gores 5 garis pendek → Predict)</em> Dan kalau lebih dari 4 coretan, sistem langsung memberi pesan ramah (rentang 1–4 coretan) tanpa crash.”
         </div>
       </div>
     </section>
@@ -580,16 +563,16 @@
       <div class="card-head">
         <h2 class="card-title">Kesimpulan, Penutup, &amp; Deskripsi YouTube</h2>
         <div class="head-right">
-          <span class="time-badge">10:35 – 11:10</span>
+          <span class="time-badge">10:30 – 11:05</span>
           <button class="check-btn" type="button">Selesai</button>
         </div>
       </div>
-      <span class="screen-cue">Layar: Tetap di Web Demo (atau balik sebentar ke Diagram Alur Colab)</span>
+      <span class="screen-cue">Layar: Tetap di Kanvas Demo (atau balik sebentar ke Diagram Alur paling atas)</span>
       <p>
-        “Kesimpulannya, dengan memanfaatkan <strong>stroke trajectory</strong>, preprocessing satu karakter utuh + 32 titik merata, <strong>2D DTW Sakoe-Chiba ±6</strong> berbasis C-extension, dan <strong>Lazy Kakijun</strong>, kita bisa membangun pengenalan 46 huruf Hiragana yang sangat ringan (~1 ms), akurat, dan interaktif tanpa perlu deep learning.”
+        “Kesimpulannya, dengan memanfaatkan <strong>stroke trajectory</strong>, preprocessing satu karakter utuh + 32 titik merata, pre-filtering jumlah coretan, dan <strong>2D DTW Sakoe-Chiba ±6</strong> berbasis C-extension, kita bisa membangun sistem pengenalan 46 huruf Hiragana yang sangat ringan (~1 ms), akurat, dan interaktif tanpa perlu deep learning.”
       </p>
       <p>
-        “Link GitHub, Google Colab, dan web demo live-nya sudah saya taruh di deskripsi video di bawah. Terima kasih banyak sudah menonton sampai akhir!”
+        “Link repository GitHub, Google Colab, dan web demo live-nya sudah saya cantumkan di deskripsi video di bawah. Terima kasih banyak sudah menonton sampai akhir!”
       </p>
 
       <div class="sub-part" style="margin-top:14px; border-left-color: var(--green);">
@@ -597,29 +580,29 @@
           <div class="sub-label" style="color: var(--green); margin-bottom:0;">Deskripsi &amp; Chapters YouTube (Siap Paste)</div>
           <button class="btn" id="copyYtBtn" type="button">Salin Deskripsi</button>
         </div>
-        <div class="yt-box" id="ytDesc">Implementasi sistem pengenalan tulisan tangan 46 huruf Gojuon Hiragana (あ–ん) berbasis Stroke Trajectory, 2D Dynamic Time Warping (Sakoe-Chiba ±6), k-NN manual, dan Lazy Kakijun Diagnostics (tanpa Deep Learning / OCR).
+        <div class="yt-box" id="ytDesc">Implementasi sistem pengenalan tulisan tangan 46 huruf Gojuon Hiragana (あ–ん) berbasis Stroke Trajectory, 2D Dynamic Time Warping (Sakoe-Chiba ±6), dan k-NN manual (tanpa Deep Learning / OCR).
 
 🔗 Link Proyek:
-- Live Web Demo : &lt;tempel link Vercel kamu&gt;
 - Google Colab  : &lt;tempel link Colab / Drive kamu&gt;
 - GitHub Repo   : &lt;tempel link GitHub kamu&gt;
+- Live Web Demo : &lt;tempel link Vercel kamu&gt;
 
 ⏱️ Timestamps:
-00:00 Pembukaan &amp; Alur Kerja Sistem (6 Tahap)
-02:10 Bab 1 — Persiapan Environment &amp; C-Extension
-02:55 Bab 2 — Dataset Template KanjiVG (2.1 – 2.3)
+00:00 Pembukaan &amp; Alur Kerja Sistem (5 Tahap)
+02:00 Bab 1 — Persiapan Environment &amp; C-Extension
+02:45 Bab 2 — Dataset Template KanjiVG (2.1 – 2.3)
 04:00 Bab 3 — Preprocessing Coretan &amp; Plot Raw vs Preprocessed (3.1 – 3.4)
-05:25 Bab 4 — 2D DTW, k-NN, Lazy Kakijun, &amp; Tes Cepat (4.1 – 4.5)
-07:05 Bab 5 — Evaluasi 138 Sampel, Warping Path, &amp; Confusion Matrix (5.1 – 5.4)
-08:30 Bab 6 &amp; Live Demo Aplikasi Web (5 Skenario)
-10:35 Kesimpulan &amp; Penutup
+05:35 Bab 4 — 2D DTW, Pre-Filtering, k-NN Top-3, &amp; Tes Cepat (4.1 – 4.4)
+07:00 Bab 5 — Evaluasi 138 Sampel, Warping Path, &amp; Confusion Matrix (5.1 – 5.4)
+08:30 Bab 6 — Live Demo Uji Coba Kanvas (5 Skenario)
+10:30 Kesimpulan &amp; Penutup
 
 Referensi dataset template: KanjiVG oleh Ulrich Apel (CC BY-SA 3.0).</div>
       </div>
     </section>
 
     <footer>
-      Teleprompter Video YouTube (10–11 Menit) · Urut Persis Notebook (Bab 1 → 6) + Live Web Demo
+      Teleprompter Video YouTube (10–11 Menit) · Urut Persis Notebook (Bab 1 → 6)
     </footer>
   </main>
 
@@ -648,7 +631,6 @@ Referensi dataset template: KanjiVG oleh Ulrich Apel (CC BY-SA 3.0).</div>
       document.getElementById("fontUp").onclick = () => { fSize = Math.min(23, fSize + 1.5); setFont(); };
       document.getElementById("fontDown").onclick = () => { fSize = Math.max(14, fSize - 1.5); setFont(); };
 
-      // Stopwatch timer: hijau otomatis saat masuk 10:00–12:30 (minimal 10 menit tercapai!)
       const timerBtn = document.getElementById("timerBtn");
       const timerReset = document.getElementById("timerReset");
       let secs = 0;
